@@ -3,8 +3,8 @@
     public partial class Collection
     {
         public int CollectionID { get; set; }
-        public string CollectionName { get; set; }
+        public string CollectionName { get; set; } = string.Empty;
 
-        public ICollection<CollectionCard> CollectionCards { get; set; }
+        public ICollection<CollectionCard> CollectionCards { get; set; } = new List<CollectionCard>();
     }
 }

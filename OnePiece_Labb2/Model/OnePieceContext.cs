@@ -51,7 +51,8 @@ namespace OnePiece_Labb2.Model
         {
             modelBuilder.Entity<Card>(entity =>
             {
-                entity.ToTable("Cards", "op");
+                entity.ToTable("Cards", "op",
+                    t => t.HasCheckConstraint("CK_Cards_CostPositive", "[Cost] >= 0"));
 
                 entity.Property(e => e.CardNumber).HasMaxLength(15);
                 entity.Property(e => e.Name).HasMaxLength(100);
@@ -60,6 +61,7 @@ namespace OnePiece_Labb2.Model
                     .HasForeignKey(d => d.LanguageID);
                 entity.HasOne(d => d.Expansion).WithMany(p => p.Cards)
                     .HasForeignKey(d => d.ExpansionID);
+                entity.HasIndex(e => new { e.CardNumber, e.LanguageID }).IsUnique();
             });
 
             modelBuilder.Entity<Expansion>(entity =>
@@ -68,6 +70,9 @@ namespace OnePiece_Labb2.Model
 
                 entity.Property(e => e.ExpansionCode).HasMaxLength(10);
                 entity.Property(e => e.ExpansionName).HasMaxLength(100);
+                entity.HasIndex(e => e.ExpansionCode).IsUnique();
+                entity.HasIndex(e => e.ExpansionName).IsUnique();
+
             });
 
             modelBuilder.Entity<Color>(entity =>
@@ -75,6 +80,7 @@ namespace OnePiece_Labb2.Model
                 entity.ToTable("Colors", "op");
 
                 entity.Property(e => e.ColorName).HasMaxLength(50);
+                entity.HasIndex(e => e.ColorName).IsUnique();
             });
 
             modelBuilder.Entity<CardColor>(entity =>
@@ -93,6 +99,7 @@ namespace OnePiece_Labb2.Model
                 entity.ToTable("Languages", "op");
 
                 entity.Property(e => e.LanguageName).HasMaxLength(50);
+                entity.HasIndex(e => e.LanguageName).IsUnique();
             });
 
             modelBuilder.Entity<Collection>(entity =>
@@ -104,7 +111,8 @@ namespace OnePiece_Labb2.Model
 
             modelBuilder.Entity<CollectionCard>(entity =>
             {
-                entity.ToTable("CollectionCards", "op");
+                entity.ToTable("CollectionCards", "op",
+                    t => t.HasCheckConstraint("CK_CollectionCards_QuantityPositive", "[Quantity] > 0"));
 
                 entity.HasKey(e => new { e.CollectionID, e.CardID });
                 entity.HasOne(d => d.Collection).WithMany(p => p.CollectionCards)
@@ -116,17 +124,19 @@ namespace OnePiece_Labb2.Model
 
             modelBuilder.Entity<Deck>(entity =>
             {
-                entity.ToTable("Decks", "op");
+                entity.ToTable("Decks", "op",
+                        t => t.HasCheckConstraint("CK_Decks_DeckName_NotEmpty", "LEN(TRIM([DeckName])) > 0"));
 
                 entity.Property(e => e.DeckName).HasMaxLength(100);
-                entity.HasOne(d => d.LeaderCard).WithMany(p => p.Decks)
+                entity.HasOne(d => d.LeaderCard).WithMany(p => p.LeaderDecks)
                     .HasForeignKey(d => d.LeaderCardID);
                 entity.Property(d => d.Description).HasMaxLength(250);
             });
 
             modelBuilder.Entity<DeckCard>(entity =>
             {
-                entity.ToTable("DeckCards", "op");
+                entity.ToTable("DeckCards", "op",
+                    t => t.HasCheckConstraint("CK_DeckCards_QuantityPositive", "[Quantity] > 0"));
 
                 entity.HasKey(e => new { e.DeckID, e.CardID });
                 entity.HasOne(d => d.Deck).WithMany(p => p.DeckCards)

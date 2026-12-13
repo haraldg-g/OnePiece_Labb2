@@ -6,7 +6,7 @@
         public int CardID { get; set; }
         public int Quantity { get; set; }
 
-        public Card Card { get; set; }
-        public Deck Deck { get; set; }
+        public Card Card { get; set; } = null!;
+        public Deck Deck { get; set; } = null!;
     }
 }

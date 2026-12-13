@@ -8,7 +8,7 @@ namespace OnePiece_Labb2.Model
         public int CardID { get; set; }
         public int ColorID { get; set; }
 
-        public Card Card { get; set; }
-        public Color Color { get; set; }
+        public Card Card { get; set; } = null!;
+        public Color Color { get; set; } = null!;
     }
 }

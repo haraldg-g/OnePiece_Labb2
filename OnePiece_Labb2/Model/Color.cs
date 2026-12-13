@@ -3,8 +3,8 @@
     public partial class Color
     {
         public int ColorID { get; set; }
-        public string ColorName { get; set; }
+        public string ColorName { get; set; } = string.Empty;
 
-        public ICollection<CardColor> CardColors { get; set; }
+        public ICollection<CardColor> CardColors { get; set; } = new List<CardColor>();
     }
 }

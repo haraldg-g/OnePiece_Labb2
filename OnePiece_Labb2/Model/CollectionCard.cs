@@ -7,10 +7,8 @@
         public int CardID { get; set; }
         public int Quantity { get; set; }
 
-        public Collection Collection { get; set; }
-        public Card Card { get; set; }
-
-        public ICollection<Card> Cards { get; set; }
+        public Collection Collection { get; set; } = null!;
+        public Card Card { get; set; } = null!;
 
     }
 }
