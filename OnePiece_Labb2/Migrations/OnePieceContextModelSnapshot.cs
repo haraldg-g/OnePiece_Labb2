@@ -40,22 +40,14 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("ExpansionID")
                         .HasColumnType("int");
 
-                    b.Property<int>("LanguageID")
+                    b.Property<int?>("LanguageID")
                         .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("CardID");
 
                     b.HasIndex("ExpansionID");
 
                     b.HasIndex("LanguageID");
-
-                    b.HasIndex("CardNumber", "LanguageID")
-                        .IsUnique();
 
                     b.ToTable("Cards", "op", t =>
                         {
@@ -76,6 +68,38 @@ namespace OnePiece_Labb2.Migrations
                     b.HasIndex("ColorID");
 
                     b.ToTable("CardColors", "op");
+                });
+
+            modelBuilder.Entity("OnePiece_Labb2.Model.CardVersion", b =>
+                {
+                    b.Property<int>("CardVersionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CardVersionID"));
+
+                    b.Property<int>("DesignID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LanguageID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PictureURL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CardVersionID");
+
+                    b.HasIndex("DesignID");
+
+                    b.HasIndex("LanguageID");
+
+                    b.ToTable("CardVersions", "op");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Collection", b =>
@@ -101,15 +125,15 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("CollectionID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CardID")
+                    b.Property<int>("CardVersionID")
                         .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.HasKey("CollectionID", "CardID");
+                    b.HasKey("CollectionID", "CardVersionID");
 
-                    b.HasIndex("CardID");
+                    b.HasIndex("CardVersionID");
 
                     b.ToTable("CollectionCards", "op", t =>
                         {
@@ -155,12 +179,12 @@ namespace OnePiece_Labb2.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<int?>("LeaderCardID")
+                    b.Property<int?>("LeaderCardVersionID")
                         .HasColumnType("int");
 
                     b.HasKey("DeckID");
 
-                    b.HasIndex("LeaderCardID");
+                    b.HasIndex("LeaderCardVersionID");
 
                     b.ToTable("Decks", "op", t =>
                         {
@@ -173,20 +197,38 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("DeckID")
                         .HasColumnType("int");
 
-                    b.Property<int>("CardID")
+                    b.Property<int>("CardVersionID")
                         .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.HasKey("DeckID", "CardID");
+                    b.HasKey("DeckID", "CardVersionID");
 
-                    b.HasIndex("CardID");
+                    b.HasIndex("CardVersionID");
 
                     b.ToTable("DeckCards", "op", t =>
                         {
                             t.HasCheckConstraint("CK_DeckCards_QuantityPositive", "[Quantity] > 0");
                         });
+                });
+
+            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
+                {
+                    b.Property<int>("DesignID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DesignID"));
+
+                    b.Property<int>("CardID")
+                        .HasColumnType("int");
+
+                    b.HasKey("DesignID");
+
+                    b.HasIndex("CardID");
+
+                    b.ToTable("Designs", "op");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Expansion", b =>
@@ -247,15 +289,11 @@ namespace OnePiece_Labb2.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("OnePiece_Labb2.Model.Language", "Language")
+                    b.HasOne("OnePiece_Labb2.Model.Language", null)
                         .WithMany("Cards")
-                        .HasForeignKey("LanguageID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LanguageID");
 
                     b.Navigation("Expansion");
-
-                    b.Navigation("Language");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.CardColor", b =>
@@ -277,11 +315,30 @@ namespace OnePiece_Labb2.Migrations
                     b.Navigation("Color");
                 });
 
+            modelBuilder.Entity("OnePiece_Labb2.Model.CardVersion", b =>
+                {
+                    b.HasOne("OnePiece_Labb2.Model.Design", "Design")
+                        .WithMany("CardVersions")
+                        .HasForeignKey("DesignID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OnePiece_Labb2.Model.Language", "Language")
+                        .WithMany("CardVersions")
+                        .HasForeignKey("LanguageID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Design");
+
+                    b.Navigation("Language");
+                });
+
             modelBuilder.Entity("OnePiece_Labb2.Model.CollectionCard", b =>
                 {
-                    b.HasOne("OnePiece_Labb2.Model.Card", "Card")
+                    b.HasOne("OnePiece_Labb2.Model.CardVersion", "CardVersion")
                         .WithMany("CollectionCards")
-                        .HasForeignKey("CardID")
+                        .HasForeignKey("CardVersionID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -291,25 +348,25 @@ namespace OnePiece_Labb2.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Card");
+                    b.Navigation("CardVersion");
 
                     b.Navigation("Collection");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Deck", b =>
                 {
-                    b.HasOne("OnePiece_Labb2.Model.Card", "LeaderCard")
+                    b.HasOne("OnePiece_Labb2.Model.CardVersion", "LeaderCardVersion")
                         .WithMany("LeaderDecks")
-                        .HasForeignKey("LeaderCardID");
+                        .HasForeignKey("LeaderCardVersionID");
 
-                    b.Navigation("LeaderCard");
+                    b.Navigation("LeaderCardVersion");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.DeckCard", b =>
                 {
-                    b.HasOne("OnePiece_Labb2.Model.Card", "Card")
+                    b.HasOne("OnePiece_Labb2.Model.CardVersion", "CardVersion")
                         .WithMany("DeckCards")
-                        .HasForeignKey("CardID")
+                        .HasForeignKey("CardVersionID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -319,15 +376,31 @@ namespace OnePiece_Labb2.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Card");
+                    b.Navigation("CardVersion");
 
                     b.Navigation("Deck");
+                });
+
+            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
+                {
+                    b.HasOne("OnePiece_Labb2.Model.Card", "Card")
+                        .WithMany("Designs")
+                        .HasForeignKey("CardID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Card");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Card", b =>
                 {
                     b.Navigation("CardColors");
 
+                    b.Navigation("Designs");
+                });
+
+            modelBuilder.Entity("OnePiece_Labb2.Model.CardVersion", b =>
+                {
                     b.Navigation("CollectionCards");
 
                     b.Navigation("DeckCards");
@@ -350,6 +423,11 @@ namespace OnePiece_Labb2.Migrations
                     b.Navigation("DeckCards");
                 });
 
+            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
+                {
+                    b.Navigation("CardVersions");
+                });
+
             modelBuilder.Entity("OnePiece_Labb2.Model.Expansion", b =>
                 {
                     b.Navigation("Cards");
@@ -357,6 +435,8 @@ namespace OnePiece_Labb2.Migrations
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Language", b =>
                 {
+                    b.Navigation("CardVersions");
+
                     b.Navigation("Cards");
                 });
 #pragma warning restore 612, 618

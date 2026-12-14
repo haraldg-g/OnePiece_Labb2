@@ -4,11 +4,11 @@
     {
 
         public int CollectionID { get; set; }
-        public int CardID { get; set; }
+        public int CardVersionID { get; set; }
         public int Quantity { get; set; }
 
         public Collection Collection { get; set; } = null!;
-        public Card Card { get; set; } = null!;
+        public CardVersion CardVersion { get; set; } = null!;
 
     }
 }

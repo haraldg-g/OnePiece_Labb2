@@ -3,10 +3,10 @@
     public partial class DeckCard
     {
         public int DeckID { get; set; }
-        public int CardID { get; set; }
+        public int CardVersionID { get; set; }
         public int Quantity { get; set; }
 
-        public Card Card { get; set; } = null!;
+        public CardVersion CardVersion { get; set; } = null!;
         public Deck Deck { get; set; } = null!;
     }
 }

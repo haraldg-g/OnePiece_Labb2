@@ -6,6 +6,7 @@
         public string LanguageName { get; set; } = string.Empty;
 
         public ICollection<Card> Cards { get; set; } = new List<Card>();
+        public ICollection<CardVersion> CardVersions { get; set; } = new List<CardVersion>();
 
     }
 }

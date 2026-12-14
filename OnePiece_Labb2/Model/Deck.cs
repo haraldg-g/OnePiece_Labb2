@@ -4,9 +4,9 @@
     {
         public int DeckID { get; set; }
         public string DeckName { get; set; } = string.Empty;
-        public int? LeaderCardID { get; set; }
-        public string? Description { get; set; } 
-        public Card? LeaderCard { get; set; }
+        public int? LeaderCardVersionID { get; set; }
+        public string? Description { get; set; }  
+        public CardVersion? LeaderCardVersion { get; set; }
 
         public ICollection<DeckCard> DeckCards { get; set; } = new List<DeckCard>();
     }
