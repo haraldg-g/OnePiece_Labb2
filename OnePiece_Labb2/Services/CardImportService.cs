@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Policy;
 using System.Text;
 using System.Windows.Documents;
 
@@ -24,12 +25,93 @@ namespace OnePiece_Labb2.Services
             _cardDataService = cardDataService;
             _jsonLineReader = jsonLineReader;
             _onePieceContext = onePieceContext;
-            
+
         }
 
-
-        public async Task ImportCardsAsync(string url) 
+        public async Task ImportCardVersionsAsync()
         {
+            await ImportCardVersionsFromSiteAsync("en");
+            await ImportCardVersionsFromSiteAsync("jp");
+        }
+
+        public async Task ImportCardVersionsFromSiteAsync(string language)
+        {
+            string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/printings/{language}.jsonl";
+            using var response = await _cardDataService.ImportCardDataAsync(url);
+            using var stream = await response.Content.ReadAsStreamAsync();
+
+            string languageName = language switch
+            {
+                "en" => "English",
+                "jp" => "Japanese",
+                _ => throw new ArgumentException("Unsupported language")
+            };
+
+            var languageEntity = await _onePieceContext.Languages.FirstOrDefaultAsync(l => l.LanguageName == languageName);
+
+            if (languageEntity == null)
+                return;
+
+            await foreach (CardversionDto cardVersionDto in _jsonLineReader.ReadAsync<CardversionDto>(stream))
+            {
+                var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardVersionDto.CardExternalID);
+
+                if (result == null)
+                    continue;
+
+                var cardVersionCheck = await _onePieceContext.CardVersions.FirstOrDefaultAsync(d => d.ExternalID == cardVersionDto.ExternalID);
+
+                if (cardVersionCheck == null)
+                {
+                    CardVersion cardVersion = new()
+                    {
+                        ExternalID = cardVersionDto.ExternalID,
+                        PictureURL = cardVersionDto.PictureUrl,
+                        Language = languageEntity,
+                        Card = result
+
+                    };
+
+                    _onePieceContext.CardVersions.Add(cardVersion);
+                }
+            }
+            await _onePieceContext.SaveChangesAsync();
+        }
+
+        public async Task ImportDesignsAsync()
+        {
+            string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/designs.jsonl";
+            using var response = await _cardDataService.ImportCardDataAsync(url);
+            using var stream = await response.Content.ReadAsStreamAsync();
+
+            await foreach (DesignImportDto designDto in _jsonLineReader.ReadAsync<DesignImportDto>(stream))
+            {
+                var result = _onePieceContext.Cards.FirstOrDefault(e => e.ExternalID == designDto.CardExternalID);
+
+                if (result == null)
+                    continue;
+
+                var designCheck = _onePieceContext.Designs.FirstOrDefault(d => d.ExternalID == designDto.DesignID);
+
+                if (designCheck == null)
+                {
+                    Design design = new()
+                    {
+                        Card = result,
+                        ExternalID = designDto.DesignID
+                    };
+
+                    _onePieceContext.Designs.Add(design);
+                }
+
+            }
+
+            await _onePieceContext.SaveChangesAsync();
+        }
+        public async Task ImportCardsAsync()
+        {
+            
+            string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/cards.jsonl";
             using var response = await _cardDataService.ImportCardDataAsync(url);
             using var stream = await response.Content.ReadAsStreamAsync();
 
@@ -120,9 +202,9 @@ namespace OnePiece_Labb2.Services
         }
         public async Task TestImport()
         {
-           string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/cards.jsonl";
-
-            await ImportCardsAsync(url);
+            await ImportCardVersionsAsync();
+            //await ImportDesignsAsync();
+            //await ImportCardsAsync();
         }
     }
 }

@@ -31,6 +31,8 @@ namespace OnePiece_Labb2.Model
         public virtual DbSet<CollectionCard> CollectionCards { get; set; }
         public virtual DbSet<Deck> Decks { get; set; }
         public virtual DbSet<DeckCard> DeckCards { get; set; }
+        public virtual DbSet<CardVersion> CardVersions { get; set; }
+        public virtual DbSet<Design> Designs { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -60,7 +62,9 @@ namespace OnePiece_Labb2.Model
                     .HasForeignKey(p => p.CardID);
                 entity.HasOne(d => d.Expansion).WithMany(p => p.Cards)
                     .HasForeignKey(d => d.ExpansionID);
-                
+                entity.HasIndex(e => e.ExternalID).IsUnique();
+                entity.HasIndex(e => e.CardNumber).IsUnique();
+
             });
 
             modelBuilder.Entity<Expansion>(entity =>
@@ -153,11 +157,15 @@ namespace OnePiece_Labb2.Model
                 .HasForeignKey(d => d.DesignID);
                 entity.HasOne(d => d.Language).WithMany(p => p.CardVersions)
                 .HasForeignKey(d => d.LanguageID);
+                entity.HasOne(d => d.Card).WithMany(p => p.CardVersions)
+                .HasForeignKey(d => d.CardID);
+                entity.HasIndex(e => e.ExternalID).IsUnique();
             });
 
             modelBuilder.Entity<Design>(entity =>
             {
                 entity.ToTable("Designs", "op");
+                entity.HasIndex(e => e.ExternalID).IsUnique();
             });
 
             OnModelCreatingPartial(modelBuilder);

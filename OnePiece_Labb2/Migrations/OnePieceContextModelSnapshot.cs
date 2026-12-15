@@ -42,14 +42,20 @@ namespace OnePiece_Labb2.Migrations
 
                     b.Property<string>("ExternalID")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int?>("LanguageID")
                         .HasColumnType("int");
 
                     b.HasKey("CardID");
 
+                    b.HasIndex("CardNumber")
+                        .IsUnique();
+
                     b.HasIndex("ExpansionID");
+
+                    b.HasIndex("ExternalID")
+                        .IsUnique();
 
                     b.HasIndex("LanguageID");
 
@@ -82,12 +88,15 @@ namespace OnePiece_Labb2.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CardVersionID"));
 
-                    b.Property<int>("DesignID")
+                    b.Property<int>("CardID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DesignID")
                         .HasColumnType("int");
 
                     b.Property<string>("ExternalID")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("LanguageID")
                         .HasColumnType("int");
@@ -103,7 +112,12 @@ namespace OnePiece_Labb2.Migrations
 
                     b.HasKey("CardVersionID");
 
+                    b.HasIndex("CardID");
+
                     b.HasIndex("DesignID");
+
+                    b.HasIndex("ExternalID")
+                        .IsUnique();
 
                     b.HasIndex("LanguageID");
 
@@ -234,11 +248,14 @@ namespace OnePiece_Labb2.Migrations
 
                     b.Property<string>("ExternalID")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("DesignID");
 
                     b.HasIndex("CardID");
+
+                    b.HasIndex("ExternalID")
+                        .IsUnique();
 
                     b.ToTable("Designs", "op");
                 });
@@ -321,17 +338,23 @@ namespace OnePiece_Labb2.Migrations
 
             modelBuilder.Entity("OnePiece_Labb2.Model.CardVersion", b =>
                 {
-                    b.HasOne("OnePiece_Labb2.Model.Design", "Design")
+                    b.HasOne("OnePiece_Labb2.Model.Card", "Card")
                         .WithMany("CardVersions")
-                        .HasForeignKey("DesignID")
+                        .HasForeignKey("CardID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("OnePiece_Labb2.Model.Design", "Design")
+                        .WithMany("CardVersions")
+                        .HasForeignKey("DesignID");
 
                     b.HasOne("OnePiece_Labb2.Model.Language", "Language")
                         .WithMany("CardVersions")
                         .HasForeignKey("LanguageID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Card");
 
                     b.Navigation("Design");
 
@@ -399,6 +422,8 @@ namespace OnePiece_Labb2.Migrations
             modelBuilder.Entity("OnePiece_Labb2.Model.Card", b =>
                 {
                     b.Navigation("CardColors");
+
+                    b.Navigation("CardVersions");
 
                     b.Navigation("Designs");
                 });
