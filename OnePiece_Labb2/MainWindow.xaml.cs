@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using OnePiece_Labb2.Services;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -19,6 +20,7 @@ namespace OnePiece_Labb2
         public MainWindow()
         {
             InitializeComponent();
+            
         }
     }
 }

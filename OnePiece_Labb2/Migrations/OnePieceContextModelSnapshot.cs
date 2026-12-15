@@ -40,6 +40,10 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("ExpansionID")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("LanguageID")
                         .HasColumnType("int");
 
@@ -80,6 +84,10 @@ namespace OnePiece_Labb2.Migrations
 
                     b.Property<int>("DesignID")
                         .HasColumnType("int");
+
+                    b.Property<string>("ExternalID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("LanguageID")
                         .HasColumnType("int");
@@ -224,6 +232,10 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("CardID")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("DesignID");
 
                     b.HasIndex("CardID");
@@ -244,17 +256,9 @@ namespace OnePiece_Labb2.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<string>("ExpansionName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.HasKey("ExpansionID");
 
                     b.HasIndex("ExpansionCode")
-                        .IsUnique();
-
-                    b.HasIndex("ExpansionName")
                         .IsUnique();
 
                     b.ToTable("Expansions", "op");

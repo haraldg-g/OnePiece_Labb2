@@ -1,4 +1,7 @@
-﻿using System.Configuration;
+﻿using OnePiece_Labb2.Helpers;
+using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Services;
+using System.Configuration;
 using System.Data;
 using System.Windows;
 
@@ -9,6 +12,22 @@ namespace OnePiece_Labb2
     /// </summary>
     public partial class App : Application
     {
+
+        protected override async void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            var context = new OnePieceContext();
+            var cardDataService = new CardDataService();
+            var jsonLineReader = new JsonLineReader();
+
+            var cardImportService = new CardImportService(
+                cardDataService,
+                jsonLineReader,
+                context);
+
+            await cardImportService.TestImport();
+        }
     }
 
 }

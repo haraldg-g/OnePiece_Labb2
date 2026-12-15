@@ -68,9 +68,7 @@ namespace OnePiece_Labb2.Model
                 entity.ToTable("Expansions", "op");
 
                 entity.Property(e => e.ExpansionCode).HasMaxLength(10);
-                entity.Property(e => e.ExpansionName).HasMaxLength(100);
                 entity.HasIndex(e => e.ExpansionCode).IsUnique();
-                entity.HasIndex(e => e.ExpansionName).IsUnique();
 
             });
 

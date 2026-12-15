@@ -1,16 +1,18 @@
-﻿using System;
+﻿using OnePiece_Labb2.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace OnePiece_Labb2.Model
 {
-    public partial class CardVersion
+    public partial class CardVersion : IImportable
     {
         public int CardVersionID { get; set; }
         public int DesignID { get; set; }
         public int LanguageID { get; set; }
         public string Name { get; set; } = string.Empty;
         public string PictureURL { get; set; } = string.Empty;
+        public string ExternalID { get; set; } = string.Empty;
 
 
         public Design Design { get; set; } = null!;
