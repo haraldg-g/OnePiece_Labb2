@@ -13,7 +13,6 @@ namespace OnePiece_Labb2.Model
         public Expansion Expansion { get; set; } = null!;
 
         public ICollection<CardColor> CardColors { get; set; } = new List<CardColor>();
-        public ICollection<Design> Designs { get; set; } = new List<Design>();
         public ICollection<CardVersion> CardVersions { get; set; } = new List<CardVersion>();
     }
 }

@@ -78,36 +78,6 @@ namespace OnePiece_Labb2.Services
             await _onePieceContext.SaveChangesAsync();
         }
 
-        public async Task ImportDesignsAsync()
-        {
-            string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/designs.jsonl";
-            using var response = await _cardDataService.ImportCardDataAsync(url);
-            using var stream = await response.Content.ReadAsStreamAsync();
-
-            await foreach (DesignImportDto designDto in _jsonLineReader.ReadAsync<DesignImportDto>(stream))
-            {
-                var result = _onePieceContext.Cards.FirstOrDefault(e => e.ExternalID == designDto.CardExternalID);
-
-                if (result == null)
-                    continue;
-
-                var designCheck = _onePieceContext.Designs.FirstOrDefault(d => d.ExternalID == designDto.DesignID);
-
-                if (designCheck == null)
-                {
-                    Design design = new()
-                    {
-                        Card = result,
-                        ExternalID = designDto.DesignID
-                    };
-
-                    _onePieceContext.Designs.Add(design);
-                }
-
-            }
-
-            await _onePieceContext.SaveChangesAsync();
-        }
         public async Task ImportCardsAsync()
         {
             
@@ -202,9 +172,11 @@ namespace OnePiece_Labb2.Services
         }
         public async Task TestImport()
         {
-            await ImportCardVersionsAsync();
-            //await ImportDesignsAsync();
             //await ImportCardsAsync();
+            //await ImportCardVersionsAsync();
+            
+            
+            
         }
     }
 }

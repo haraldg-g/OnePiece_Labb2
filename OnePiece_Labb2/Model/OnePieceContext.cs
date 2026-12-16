@@ -32,7 +32,6 @@ namespace OnePiece_Labb2.Model
         public virtual DbSet<Deck> Decks { get; set; }
         public virtual DbSet<DeckCard> DeckCards { get; set; }
         public virtual DbSet<CardVersion> CardVersions { get; set; }
-        public virtual DbSet<Design> Designs { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -58,8 +57,6 @@ namespace OnePiece_Labb2.Model
 
                 entity.Property(e => e.CardNumber).HasMaxLength(15);
 
-                entity.HasMany(d => d.Designs).WithOne(p => p.Card)
-                    .HasForeignKey(p => p.CardID);
                 entity.HasOne(d => d.Expansion).WithMany(p => p.Cards)
                     .HasForeignKey(d => d.ExpansionID);
                 entity.HasIndex(e => e.ExternalID).IsUnique();
@@ -153,18 +150,10 @@ namespace OnePiece_Labb2.Model
 
                 entity.Property(e => e.Name).HasMaxLength(100);
 
-                entity.HasOne(d => d.Design).WithMany(p => p.CardVersions)
-                .HasForeignKey(d => d.DesignID);
                 entity.HasOne(d => d.Language).WithMany(p => p.CardVersions)
                 .HasForeignKey(d => d.LanguageID);
                 entity.HasOne(d => d.Card).WithMany(p => p.CardVersions)
                 .HasForeignKey(d => d.CardID);
-                entity.HasIndex(e => e.ExternalID).IsUnique();
-            });
-
-            modelBuilder.Entity<Design>(entity =>
-            {
-                entity.ToTable("Designs", "op");
                 entity.HasIndex(e => e.ExternalID).IsUnique();
             });
 

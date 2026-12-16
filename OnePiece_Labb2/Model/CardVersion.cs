@@ -8,14 +8,12 @@ namespace OnePiece_Labb2.Model
     public partial class CardVersion : IImportable
     {
         public int CardVersionID { get; set; }
-        public int? DesignID { get; set; }
         public int LanguageID { get; set; }
         public string Name { get; set; } = string.Empty;
         public string PictureURL { get; set; } = string.Empty;
         public string ExternalID { get; set; } = string.Empty;
         public int CardID { get; set; }
 
-        public Design Design { get; set; } = null!;
         public Language Language { get; set; } = null!;
         public Card Card { get; set; } = null!;
 

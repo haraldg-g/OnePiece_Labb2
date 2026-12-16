@@ -91,9 +91,6 @@ namespace OnePiece_Labb2.Migrations
                     b.Property<int>("CardID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("DesignID")
-                        .HasColumnType("int");
-
                     b.Property<string>("ExternalID")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -113,8 +110,6 @@ namespace OnePiece_Labb2.Migrations
                     b.HasKey("CardVersionID");
 
                     b.HasIndex("CardID");
-
-                    b.HasIndex("DesignID");
 
                     b.HasIndex("ExternalID")
                         .IsUnique();
@@ -235,31 +230,6 @@ namespace OnePiece_Labb2.Migrations
                         });
                 });
 
-            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
-                {
-                    b.Property<int>("DesignID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DesignID"));
-
-                    b.Property<int>("CardID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ExternalID")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("DesignID");
-
-                    b.HasIndex("CardID");
-
-                    b.HasIndex("ExternalID")
-                        .IsUnique();
-
-                    b.ToTable("Designs", "op");
-                });
-
             modelBuilder.Entity("OnePiece_Labb2.Model.Expansion", b =>
                 {
                     b.Property<int>("ExpansionID")
@@ -344,10 +314,6 @@ namespace OnePiece_Labb2.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("OnePiece_Labb2.Model.Design", "Design")
-                        .WithMany("CardVersions")
-                        .HasForeignKey("DesignID");
-
                     b.HasOne("OnePiece_Labb2.Model.Language", "Language")
                         .WithMany("CardVersions")
                         .HasForeignKey("LanguageID")
@@ -355,8 +321,6 @@ namespace OnePiece_Labb2.Migrations
                         .IsRequired();
 
                     b.Navigation("Card");
-
-                    b.Navigation("Design");
 
                     b.Navigation("Language");
                 });
@@ -408,24 +372,11 @@ namespace OnePiece_Labb2.Migrations
                     b.Navigation("Deck");
                 });
 
-            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
-                {
-                    b.HasOne("OnePiece_Labb2.Model.Card", "Card")
-                        .WithMany("Designs")
-                        .HasForeignKey("CardID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Card");
-                });
-
             modelBuilder.Entity("OnePiece_Labb2.Model.Card", b =>
                 {
                     b.Navigation("CardColors");
 
                     b.Navigation("CardVersions");
-
-                    b.Navigation("Designs");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.CardVersion", b =>
@@ -450,11 +401,6 @@ namespace OnePiece_Labb2.Migrations
             modelBuilder.Entity("OnePiece_Labb2.Model.Deck", b =>
                 {
                     b.Navigation("DeckCards");
-                });
-
-            modelBuilder.Entity("OnePiece_Labb2.Model.Design", b =>
-                {
-                    b.Navigation("CardVersions");
                 });
 
             modelBuilder.Entity("OnePiece_Labb2.Model.Expansion", b =>
