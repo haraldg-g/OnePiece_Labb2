@@ -34,6 +34,47 @@ namespace OnePiece_Labb2.Services
             await ImportCardVersionsFromSiteAsync("jp");
         }
 
+        public async Task ImportCardObservationsAsync()
+        {
+            await ImportCardObservationsFromSiteAsync("en");
+            await ImportCardObservationsFromSiteAsync("jp");
+        }
+
+        public async Task ImportCardObservationsFromSiteAsync(string language)
+        {
+            string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/card_observations/{language}.jsonl";
+            using var response = await _cardDataService.ImportCardDataAsync(url);
+            using var stream = await response.Content.ReadAsStreamAsync();
+
+            string languageName = language switch
+            {
+                "en" => "English",
+                "jp" => "Japanese",
+                _ => throw new ArgumentException("Unsupported language")
+            };
+
+            await foreach (CardObservationImportDto cardObservationDto in _jsonLineReader.ReadAsync<CardObservationImportDto>(stream))
+            {
+                var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardObservationDto.CardExternalID);
+
+                if (result == null)
+                    continue;
+
+                var cardVersions = await _onePieceContext.CardVersions.Where(c => c.CardID == result.CardID &&
+                languageName == c.Language.LanguageName).ToListAsync();
+
+                if (cardVersions.Count == 0)
+                    continue;
+
+                foreach (CardVersion cv in cardVersions)
+                {
+                    cv.Name = cardObservationDto.Name;
+                }
+
+            }
+            await _onePieceContext.SaveChangesAsync();
+
+        }
         public async Task ImportCardVersionsFromSiteAsync(string language)
         {
             string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/printings/{language}.jsonl";
@@ -172,11 +213,9 @@ namespace OnePiece_Labb2.Services
         }
         public async Task TestImport()
         {
-            //await ImportCardsAsync();
-            //await ImportCardVersionsAsync();
-            
-            
-            
+            await ImportCardsAsync();
+            await ImportCardVersionsAsync();
+            await ImportCardObservationsAsync();
         }
     }
 }
