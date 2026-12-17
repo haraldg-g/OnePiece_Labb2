@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OnePiece_Labb2"
         xmlns:views="clr-namespace:OnePiece_Labb2.Views"
+        xmlns:viewmodels="clr-namespace:OnePiece_Labb2.ViewModels"
         mc:Ignorable="d"
         Title="One Piece Manager"
         Height="850"
@@ -51,6 +52,15 @@
             </Style.Triggers>
             
         </Style>
+
+        <DataTemplate DataType="{x:Type viewmodels:CardLibraryViewModel}" >
+            <views:CardLibraryView/>
+        </DataTemplate>
+        
+        <DataTemplate DataType="{x:Type viewmodels:CollectionViewModel}" >
+            <views:CollectionView/>
+        </DataTemplate>
+
     </Window.Resources>
     
     <Grid>
@@ -76,35 +86,39 @@
                    FontWeight="Bold"
                    Margin="0,10,0,10"/>
                 
-                <Button Content="Card Library" Style="{StaticResource MainWindowButton}"/>
+                <Button Content="Card Library" Style="{StaticResource MainWindowButton}"
+                        Command="{Binding ShowCardLibraryCommand}"/>
 
                 <TextBlock Text="MY COLLECTION"
                    Foreground="#D6A84F"
                    FontSize="14"
                    FontWeight="Bold"
                    Margin="0,10,0,10"/> 
-                <Button Content="Collection" Style="{StaticResource MainWindowButton}"/>
+                <Button Content="Collection" Style="{StaticResource MainWindowButton}"
+                        Command="{Binding ShowCollectionCommand}"/>
 
                 <TextBlock Text="Decks"
                    Foreground="#D6A84F"
                    FontSize="14"
                    FontWeight="Bold"
                    Margin="0,10,0,10"/>
-                <Button Content="Deck Builder" Style="{StaticResource MainWindowButton}" />
-                <Button Content="Deck Comparison" Style="{StaticResource MainWindowButton}"/>
+                <Button Content="Deck Builder" Style="{StaticResource MainWindowButton}" 
+                        Command="{Binding ShowDeckBuilderCommand}"/>
+
+                <Button Content="Deck Comparison" Style="{StaticResource MainWindowButton}"
+                        Command="{Binding ShowDeckComparisonCommand}"/>
 
                 <Button Content="Settings" 
                         Style="{StaticResource MainWindowButton}"
-                        VerticalAlignment="Bottom" Margin="0,400,0,0"/>
+                        VerticalAlignment="Bottom" Margin="0,400,0,0"
+                        Command="{Binding ShowSettingsCommand}"/>
 
             </StackPanel>
         </Border>
 
-        <!--<Grid Grid.Column="1">
-            --><!--<ContentControl Content="{Binding CurrentView}"/>--><!--
-        </Grid>-->
-
-        <views:CardLibraryView Grid.Column="1" />
+        <Grid Grid.Column="1">
+            <ContentControl Content="{Binding CurrentView}"/>
+        </Grid>
 
     </Grid>
 </Window>

@@ -34,6 +34,10 @@ namespace OnePiece_Labb2.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Cost")
                         .HasColumnType("int");
 
@@ -104,6 +108,10 @@ namespace OnePiece_Labb2.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("PictureURL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Variant")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

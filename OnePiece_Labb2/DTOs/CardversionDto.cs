@@ -13,6 +13,9 @@ namespace OnePiece_Labb2.DTOs
         [JsonPropertyName("card_key")]
         public string CardExternalID { get; set; }
 
+        [JsonPropertyName("variant")]
+        public string Variant { get; set; }
+
         [JsonPropertyName("site")]
         public string Language { get; set; }
 

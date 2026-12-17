@@ -105,17 +105,19 @@ namespace OnePiece_Labb2.Services
 
                 if (cardVersionCheck == null)
                 {
-                    CardVersion cardVersion = new()
+                    cardVersionCheck = new CardVersion
                     {
-                        ExternalID = cardVersionDto.ExternalID,
-                        PictureURL = cardVersionDto.PictureUrl,
-                        Language = languageEntity,
-                        Card = result
-
+                        ExternalID = cardVersionDto.ExternalID
                     };
 
-                    _onePieceContext.CardVersions.Add(cardVersion);
+                    _onePieceContext.CardVersions.Add(cardVersionCheck);
                 }
+
+                cardVersionCheck.PictureURL = cardVersionDto.PictureUrl;
+                cardVersionCheck.Variant = cardVersionDto.Variant;
+                cardVersionCheck.Language = languageEntity;
+                cardVersionCheck.Card = result;
+
             }
             await _onePieceContext.SaveChangesAsync();
         }

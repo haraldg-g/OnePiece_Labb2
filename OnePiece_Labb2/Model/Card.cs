@@ -7,6 +7,7 @@ namespace OnePiece_Labb2.Model
         public int CardID { get; set; }
         public string CardNumber { get; set; } = string.Empty;
         public int Cost { get; set; }
+        public string Category { get; set; } = string.Empty;
         public int ExpansionID { get; set; }
         public string ExternalID { get; set; } = string.Empty;
 

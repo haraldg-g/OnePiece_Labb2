@@ -4,10 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:OnePiece_Labb2.Views"
+             xmlns:viewmodels="clr-namespace:OnePiece_Labb2.ViewModels"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
-             Background="#111827">
+             Background="#111827"
+              d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel, IsDesignTimeCreatable=True}">
 
 
     <Grid>
@@ -19,7 +21,7 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       Grid.Row="1">
-            <ItemsControl>
+            <ItemsControl ItemsSource="{Binding Cards}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border CornerRadius="8"
@@ -49,23 +51,27 @@
                             <StackPanel>
                                 <Border CornerRadius="5"
                                     ClipToBounds="True">
-                                    <Image Source="/Images/example-card.png"
+                                    <Image Source="{Binding PictureURL}"
                                         Stretch="Uniform"/>
                                 </Border>
 
                                 <!-- Kortinformation -->
-                                <TextBlock Text="{Binding}"
+                                <TextBlock Text="{Binding CardNumber}"
                                    Foreground="#D6A84F"
                                    FontSize="11"
                                    Margin="2,8,2,2"/>
 
-                                <TextBlock Text="Monkey D. Luffy"
+                                <TextBlock 
                                    Foreground="White"
                                    FontWeight="Bold"
                                    FontSize="13"
-                                   TextWrapping="Wrap"/>
+                                   TextWrapping="Wrap">
+                                    <Run Text="{Binding Name}"/>
+                                    <Run Text=" · "/>
+                                    <Run Text="{Binding DisplayVariant, Mode=OneWay}"/>
+                                    </TextBlock>
 
-                                <TextBlock Text="Leader • Red"
+                                <TextBlock Text="{Binding Category}"
                                    Foreground="#9CA3AF"
                                    FontSize="11"
                                    Margin="2,3,2,2"/>
@@ -80,23 +86,6 @@
                         <UniformGrid Columns="5"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
-
-                <ItemsControl.Items>
-                    <sys:String>Card 1</sys:String>
-                    <sys:String>Card 2</sys:String>
-                    <sys:String>Card 3</sys:String>
-                    <sys:String>Card 4</sys:String>
-                    <sys:String>Card 5</sys:String>
-                    <sys:String>Card 6</sys:String>
-                    <sys:String>Card 7</sys:String>
-                    <sys:String>Card 8</sys:String>
-                    <sys:String>Card 9</sys:String>
-                    <sys:String>Card 10</sys:String>
-                    <sys:String>Card 7</sys:String>
-                    <sys:String>Card 8</sys:String>
-                    <sys:String>Card 9</sys:String>
-                    <sys:String>Card 10</sys:String>
-                </ItemsControl.Items>
 
             </ItemsControl>
         </ScrollViewer>
