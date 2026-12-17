@@ -177,7 +177,7 @@ namespace OnePiece_Labb2.Services
                         LanguageName = languageName
                     };
 
-                    _onePieceContext.Colors.Add(language);
+                    _onePieceContext.Languages.Add(language);
                 }
             }
 
