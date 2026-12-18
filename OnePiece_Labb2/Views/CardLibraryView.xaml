@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:OnePiece_Labb2.Views"
              xmlns:viewmodels="clr-namespace:OnePiece_Labb2.ViewModels"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
              Background="#111827"
@@ -18,50 +19,48 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      Grid.Row="1">
-            <ItemsControl ItemsSource="{Binding Cards}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border CornerRadius="8"
+        <vwp:VirtualizingItemsControl Grid.Row="1"
+                    ItemsSource="{Binding Cards}">
+            <vwp:VirtualizingItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border CornerRadius="8"
                             Padding="6"
                             Margin="6">
 
-                            <Border.InputBindings>
-                                <MouseBinding
+                        <Border.InputBindings>
+                            <MouseBinding
                                     MouseAction="LeftClick"
                                     Command="{Binding DataContext.OpenCardCommand,
                                         RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"/>
-                            </Border.InputBindings>
-                            
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#1F2937"/>
+                        </Border.InputBindings>
 
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#2D3B4D"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#1F2937"/>
 
-                            <StackPanel>
-                                <Border CornerRadius="5"
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2D3B4D"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <StackPanel>
+                            <Border CornerRadius="5"
                                     ClipToBounds="True">
-                                    <Image Source="{Binding PictureURL}"
+                                <Image Source="{Binding PictureURL}"
                                         Stretch="Uniform"/>
-                                </Border>
+                            </Border>
 
-                                <!-- Kortinformation -->
-                                <TextBlock Text="{Binding CardNumber}"
+                            <!-- Kortinformation -->
+                            <TextBlock Text="{Binding CardNumber}"
                                    Foreground="#D6A84F"
                                    FontSize="11"
                                    Margin="2,8,2,2"/>
 
-                                <TextBlock 
+                            <TextBlock 
                                    Foreground="White"
                                    FontWeight="Bold"
                                    FontSize="13"
@@ -69,33 +68,24 @@
                                     <Run Text="{Binding Name}"/>
                                     <Run Text=" · "/>
                                     <Run Text="{Binding DisplayVariant, Mode=OneWay}"/>
-                                    </TextBlock>
+                            </TextBlock>
 
-                                <TextBlock Text="{Binding Category}"
+                            <TextBlock Text="{Binding Category}"
                                    Foreground="#9CA3AF"
                                    FontSize="11"
                                    Margin="2,3,2,2"/>
 
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </vwp:VirtualizingItemsControl.ItemTemplate>
 
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="5"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-            </ItemsControl>
-        </ScrollViewer>
-
-
-
+            <vwp:VirtualizingItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <vwp:VirtualizingWrapPanel/>
+                </ItemsPanelTemplate>
+            </vwp:VirtualizingItemsControl.ItemsPanel>
+            
+        </vwp:VirtualizingItemsControl>
     </Grid>
-
-   
-    
-    
-    
 </UserControl>

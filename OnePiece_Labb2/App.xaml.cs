@@ -25,8 +25,6 @@ namespace OnePiece_Labb2
                 cardDataService,
                 jsonLineReader,
                 context);
-
-            await cardImportService.TestImport();
         }
     }
 
