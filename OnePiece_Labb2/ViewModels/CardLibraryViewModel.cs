@@ -1,24 +1,29 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnePiece_Labb2.DTOs;
 using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
 
-namespace OnePiece_Labb2.ViewModels
+namespace OnePiece_Labb2.ViewModels 
 {
-    internal class CardLibraryViewModel
+    internal class CardLibraryViewModel : ViewModelBase
     {
         private readonly MainWindowViewModel? _mainWindowViewModel;
+        private readonly ImageCacheService _imageCacheService;
+
 
         public string SelectedLanguage { get; set; } = "English";
+      
         public ObservableCollection<CardLibraryItemViewModel> Cards { get; set; } = new();
 
 
         public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
+            _imageCacheService = new ImageCacheService();
 
             LoadCards("English");
         }
@@ -30,8 +35,9 @@ namespace OnePiece_Labb2.ViewModels
             var cards = db.CardVersions
                 .Where(c => c.Language.LanguageName == language)
                 .Include(c => c.Card)
-                .Select(c => new CardLibraryItemViewModel()
+                .Select(c => new CardLibraryItemViewModel(_imageCacheService)
                 {
+                    ExternalID = c.ExternalID,
                     CardNumber = c.Card.CardNumber,
                     Name = c.Name,
                     PictureURL = c.PictureURL,
