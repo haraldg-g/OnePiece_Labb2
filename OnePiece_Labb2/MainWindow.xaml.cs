@@ -1,4 +1,5 @@
-﻿using OnePiece_Labb2.Services;
+﻿using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Services;
 using OnePiece_Labb2.ViewModels;
 using System.Text;
 using System.Windows;
@@ -22,7 +23,8 @@ namespace OnePiece_Labb2
         {
             InitializeComponent();
 
-            var viewModel = new MainWindowViewModel();
+            var context = new OnePieceContext();
+            var viewModel = new MainWindowViewModel(context);
             DataContext = viewModel;
         }
     }

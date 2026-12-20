@@ -14,7 +14,7 @@ namespace OnePiece_Labb2.Model
         public string PictureURL { get; set; } = string.Empty;
         public string Variant { get; set; } = string.Empty;
         public string ExternalID { get; set; } = string.Empty;
-        public int CardID { get; set; }
+        public int CardID { get; set; } 
 
         public Language Language { get; set; } = null!;
         public Card Card { get; set; } = null!;

@@ -1,17 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnePiece_Labb2.DTOs;
 using OnePiece_Labb2.Helpers;
-using OnePiece_Labb2.Interfaces;
 using OnePiece_Labb2.Model;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Runtime.InteropServices;
-using System.Security.Policy;
-using System.Text;
-using System.Windows.Documents;
-using System.Windows.Media;
+
 
 namespace OnePiece_Labb2.Services
 {
@@ -162,52 +153,7 @@ namespace OnePiece_Labb2.Services
             }
             await _onePieceContext.SaveChangesAsync();
         }
-
-        public async Task SeedLanguagesAsync()
-        {
-            string[] languages =
-            {"English", "Japanese"};
-
-            foreach (string languageName in languages)
-            {
-                bool exists = await _onePieceContext.Languages.AnyAsync(l => l.LanguageName == languageName);
-
-                if (!exists)
-                {
-                    Language language = new()
-                    {
-                        LanguageName = languageName
-                    };
-
-                    _onePieceContext.Languages.Add(language);
-                }
-            }
-
-            await _onePieceContext.SaveChangesAsync();
-        }
-
-        public async Task SeedColorsAsync()
-        {
-            string[] colors =
-            {"Red", "Green", "Blue", "Purple", "Black", "Yellow"};
-
-            foreach (string colorName in colors)
-            {
-                bool exists = await _onePieceContext.Colors.AnyAsync(c => c.ColorName == colorName);
-
-                if (!exists)
-                {
-                   Model.Color color = new()
-                    {
-                        ColorName = colorName
-                    };
-
-                    _onePieceContext.Colors.Add(color);
-                }
-            }
-
-            await _onePieceContext.SaveChangesAsync();
-        }
+        
 
         public string GetExpansionCode(CardImportDto cardDto)
         {
@@ -260,10 +206,8 @@ namespace OnePiece_Labb2.Services
             }
 
         }
-        public async Task TestImport()
+        public async Task ImportInitialDataAsync()
         {
-            await SeedLanguagesAsync();
-            await SeedColorsAsync();
 
             await ImportCardsAsync();
             await ImportCardVersionsAsync();

@@ -1,10 +1,15 @@
 ﻿using OnePiece_Labb2.Command;
+using OnePiece_Labb2.Model;
+using System.ComponentModel.Design;
+using System.Runtime.InteropServices;
 
 namespace OnePiece_Labb2.ViewModels
 {
     internal class MainWindowViewModel : ViewModelBase
     {
         private object? _currentView;
+        private readonly OnePieceContext _onePieceContext;
+        private Collection? _selectedCollection;
 
         public CardLibraryViewModel? CardLibraryViewModel { get; }
         public CollectionViewModel? CollectionViewModel { get; }
@@ -27,30 +32,53 @@ namespace OnePiece_Labb2.ViewModels
             }
         }
 
-        public MainWindowViewModel()
+        public Collection? SelectedCollection
         {
+            get => _selectedCollection;
+            set => SetProperty(ref _selectedCollection, value);
+        }
+
+        public MainWindowViewModel(OnePieceContext onePieceContext)
+        {
+            _onePieceContext = onePieceContext;
+
             CardLibraryViewModel = new CardLibraryViewModel(this);
-            CollectionViewModel = new CollectionViewModel(this);
+            CollectionViewModel = new CollectionViewModel(this, _onePieceContext);
             DeckBuilderViewModel = new DeckBuilderViewModel(this);
             DeckComparisonViewModel = new DeckComparisonViewModel(this);
-
 
             CurrentView = CardLibraryViewModel;
 
             ShowCardLibraryCommand = new RelayCommand(_ => ChangeCurrentView(CardLibraryViewModel));
-            ShowCollectionCommand = new RelayCommand(_ => ChangeCurrentView(CollectionViewModel));
+            ShowCollectionCommand = new RelayCommand(ShowCollection);
             ShowDeckBuilderCommand = new RelayCommand(_ => ChangeCurrentView(DeckBuilderViewModel));
             ShowDeckComparisonCommand = new RelayCommand(_ => ChangeCurrentView(DeckComparisonViewModel));
             //ShowSettingsCommand = new RelayCommand(_ => ChangeCurrentView(SettingsViewModel));
         }
 
-
+        
 
         public void RaiseCurrentViewChanged() => RaisePropertyChanged(nameof(CurrentView));
 
         public void ChangeCurrentView(object? viewModel)
         {
             CurrentView = viewModel;
+        }
+        private async void ShowCollection(object? obj)
+        {
+            SelectedCollection = _onePieceContext.Collections.FirstOrDefault();
+
+            if (CollectionViewModel == null)
+                return;
+
+            if (SelectedCollection == null )
+            {
+                await CollectionViewModel.OpenCreateCollection();
+            }
+            else
+            {
+                await CollectionViewModel.OpenCollectionAsync(SelectedCollection);
+            }
         }
 
     }

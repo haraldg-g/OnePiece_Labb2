@@ -12,7 +12,7 @@ namespace OnePiece_Labb2.ViewModels
     internal class CardLibraryViewModel : ViewModelBase
     {
         private readonly MainWindowViewModel? _mainWindowViewModel;
-        private readonly ImageCacheService _imageCacheService;
+
 
 
         public string SelectedLanguage { get; set; } = "English";
@@ -23,7 +23,6 @@ namespace OnePiece_Labb2.ViewModels
         public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
-            _imageCacheService = new ImageCacheService();
 
             LoadCards("English");
         }
@@ -35,7 +34,7 @@ namespace OnePiece_Labb2.ViewModels
             var cards = db.CardVersions
                 .Where(c => c.Language.LanguageName == language)
                 .Include(c => c.Card)
-                .Select(c => new CardLibraryItemViewModel(_imageCacheService)
+                .Select(c => new CardLibraryItemViewModel()
                 {
                     ExternalID = c.ExternalID,
                     CardNumber = c.Card.CardNumber,

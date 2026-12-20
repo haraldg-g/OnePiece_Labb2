@@ -25,6 +25,12 @@ namespace OnePiece_Labb2
                 cardDataService,
                 jsonLineReader,
                 context);
+
+            var databaseInitializationService = new DatabaseInitializationService(
+                cardImportService,
+                context);
+
+            await databaseInitializationService.InitializeAsync();
         }
     }
 

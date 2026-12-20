@@ -8,7 +8,6 @@ namespace OnePiece_Labb2.ViewModels
 {
     internal class CardLibraryItemViewModel : ViewModelBase
     {
-        private readonly ImageCacheService _imageCacheService;
         private string _localImagePath;
 
         public string ExternalID { get; set; }
@@ -33,16 +32,9 @@ namespace OnePiece_Labb2.ViewModels
             _ => Variant
         };
 
-        public CardLibraryItemViewModel(ImageCacheService imageCacheService)
-        {
-            _imageCacheService = imageCacheService;
-
-        }
-        public async Task<string> LoadImageAsync(string externalID, string pictureUrl)
+        public CardLibraryItemViewModel()
         {
 
-            LocalImagePath = await _imageCacheService.GetImageAsync(externalID, pictureUrl);
-            return LocalImagePath;
         }
     }
 }
