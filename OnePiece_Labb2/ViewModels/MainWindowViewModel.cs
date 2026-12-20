@@ -42,7 +42,7 @@ namespace OnePiece_Labb2.ViewModels
         {
             _onePieceContext = onePieceContext;
 
-            CardLibraryViewModel = new CardLibraryViewModel(this);
+            CardLibraryViewModel = new CardLibraryViewModel(this, _onePieceContext);
             CollectionViewModel = new CollectionViewModel(this, _onePieceContext);
             DeckBuilderViewModel = new DeckBuilderViewModel(this);
             DeckComparisonViewModel = new DeckComparisonViewModel(this);
@@ -64,6 +64,7 @@ namespace OnePiece_Labb2.ViewModels
         {
             CurrentView = viewModel;
         }
+
         private async void ShowCollection(object? obj)
         {
             SelectedCollection = _onePieceContext.Collections.FirstOrDefault();

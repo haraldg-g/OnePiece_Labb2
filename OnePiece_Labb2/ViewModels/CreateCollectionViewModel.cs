@@ -3,6 +3,7 @@ using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Model;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 
 namespace OnePiece_Labb2.ViewModels
@@ -12,9 +13,11 @@ namespace OnePiece_Labb2.ViewModels
         private string _collectionName = string.Empty;
         private readonly OnePieceContext _onePieceContext;
 
+        public ObservableCollection<Collection> Collections { get; }
         public event Action? CollectionCreated;
         public Collection? CreatedCollection { get; set; }
         public RelayCommand CreateCollectionCommand { get; }
+
 
         public string CollectionName
         {
@@ -28,11 +31,13 @@ namespace OnePiece_Labb2.ViewModels
             }
         }
 
-        public CreateCollectionViewModel(OnePieceContext onePieceContext)
+        public CreateCollectionViewModel(OnePieceContext onePieceContext, ObservableCollection<Collection> collections)
         {
 
             _onePieceContext = onePieceContext;
             CreateCollectionCommand = new RelayCommand(CreateCollection, CanCreateCollection);
+            Collections = collections;
+
 
         }
 
@@ -51,8 +56,6 @@ namespace OnePiece_Labb2.ViewModels
 
             CollectionCreated?.Invoke();
 
-
-
         }
 
         private bool CanCreateCollection(object? arg)
@@ -60,6 +63,6 @@ namespace OnePiece_Labb2.ViewModels
             return !string.IsNullOrWhiteSpace(CollectionName) && CollectionName.Length <= 100;
         }
 
-
+        
     }
 }

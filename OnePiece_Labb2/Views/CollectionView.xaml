@@ -16,7 +16,51 @@
             <RowDefinition Height="40"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        
+        <Grid Grid.Row="0" Margin="12,0,12,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
+            <!-- Collection name -->
+            <TextBlock Grid.Column="0"
+                       Foreground="White"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center">
+                       <Run Text="Selected Collection"/>
+                       <Run Text=":"/>
+                       <Run Text="{Binding DataContext.SelectedCollection.CollectionName,
+                                RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                            Foreground="#D6A84F"/>
+            </TextBlock>
+
+            <!-- Choose Collection -->
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding Collections}"
+                      SelectedItem="{Binding DataContext.SelectedCollection,
+                                   RelativeSource={RelativeSource AncestorType={x:Type Window}},
+                                   Mode=TwoWay}"
+                      DisplayMemberPath="CollectionName"
+                      MinWidth="130"
+                      Height="34"
+                      Margin="0,0,8,0"
+                      VerticalContentAlignment="Center"/>
+
+            <!-- Add Collection -->
+            <Button Grid.Column="2"
+                    Content="+ Add Collection"
+                    Command="{Binding OpenCreateCollectionCommand}"
+                    Background="#D6A84F"
+                    Foreground="#111827"
+                    FontWeight="SemiBold"
+                    Padding="14,6"
+                    Height="34"
+                    BorderThickness="0"
+                    Cursor="Hand"/>     
+        </Grid>
         <vwp:VirtualizingItemsControl Grid.Row="1"
                  ItemsSource="{Binding CollectionCards}">
             <vwp:VirtualizingItemsControl.ItemTemplate>

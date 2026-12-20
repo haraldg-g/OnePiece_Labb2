@@ -1,8 +1,9 @@
-﻿using System;
+﻿using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Services;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
-using OnePiece_Labb2.Services;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -17,7 +18,7 @@ namespace OnePiece_Labb2.ViewModels
         public string Variant { get; set; }
         public string Category { get; set; }
         public int? Cost { get; set; }
-
+        public CardVersion CardVersion { get; set; }
 
         public string LocalImagePath
         {
@@ -34,7 +35,7 @@ namespace OnePiece_Labb2.ViewModels
 
         public CardLibraryItemViewModel()
         {
-
+            
         }
     }
 }
