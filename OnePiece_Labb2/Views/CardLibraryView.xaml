@@ -48,8 +48,10 @@
                                     Margin="{TemplateBinding Padding}"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Left"
-                                    Content="{Binding SelectedItem.Name,
-                                        RelativeSource={RelativeSource TemplatedParent}}"
+                                    Content="{TemplateBinding SelectionBoxItem}"
+                                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                    ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                    ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                     TextElement.Foreground="{TemplateBinding Foreground}"/>
 
                                 <ToggleButton Grid.Column="1"
@@ -147,16 +149,17 @@
                       Style="{StaticResource FilterComboBoxStyle}"
                       Margin="0,0,8,0"/>
 
-                <ComboBox ItemsSource="{Binding Expansions}"
-                      SelectedItem="{Binding SelectedExpansion}"
-                      DisplayMemberPath="ExpansionCode"
-                      Margin="0,0,8,0"
-                      Height="36"/>
+                <ComboBox ItemsSource="{Binding ExpansionFilters}"
+                      SelectedItem="{Binding SelectedExpansionFilter}"
+                      DisplayMemberPath="Name"
+                      Style="{StaticResource FilterComboBoxStyle}"
+                      Margin="0,0,8,0"/>
 
-                <ComboBox ItemsSource="{Binding CardTypes}"
-                      SelectedItem="{Binding SelectedCardType}"
+                <ComboBox ItemsSource="{Binding CategoryFilters}"
+                      SelectedItem="{Binding SelectedCategoryFilter}"
+                      DisplayMemberPath="Name"
                       Margin="0,0,8,0"
-                      Height="36"/>
+                      Style="{StaticResource FilterComboBoxStyle}"/>
 
                 <ComboBox ItemsSource="{Binding Languages}"
                       SelectedItem="{Binding SelectedLanguage}"
@@ -188,7 +191,7 @@
         
         <vwp:VirtualizingItemsControl x:Name="CardItemsControl"
                                       Grid.Row="1"
-                                        ItemsSource="{Binding Cards}">
+                                        ItemsSource="{Binding FilteredCards}">
             <vwp:VirtualizingItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Width="240"

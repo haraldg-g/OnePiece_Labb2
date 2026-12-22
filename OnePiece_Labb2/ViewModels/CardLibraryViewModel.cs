@@ -18,6 +18,8 @@ namespace OnePiece_Labb2.ViewModels
 
         private CardLibraryItemViewModel? _selectedCard;
         private ColorFilter? _selectedColorFilter;
+        private ExpansionFilter? _selectedExpansionFilter;
+        private CategoryFilter _selectedCategoryFilter;
         private Language? _selectedLanguage;
 
         public CardLibraryItemViewModel? SelectedCard
@@ -28,7 +30,36 @@ namespace OnePiece_Labb2.ViewModels
         public ColorFilter? SelectedColorFilter
         {
             get => _selectedColorFilter;
-            set => SetProperty(ref _selectedColorFilter, value);
+            set
+            {
+                if (SetProperty(ref _selectedColorFilter, value))
+                {
+                    FilterCards();
+                }
+            }
+        }
+
+        public ExpansionFilter? SelectedExpansionFilter
+        {
+            get => _selectedExpansionFilter;
+            set
+            {
+                if (SetProperty(ref _selectedExpansionFilter, value))
+                {
+                    FilterCards();
+                }
+            }
+        }
+        public CategoryFilter SelectedCategoryFilter
+        {
+            get => _selectedCategoryFilter;
+            set
+            {
+                if (SetProperty(ref _selectedCategoryFilter, value))
+                {
+                    FilterCards();
+                }
+            }
         }
 
         public Language? SelectedLanguage
@@ -38,8 +69,12 @@ namespace OnePiece_Labb2.ViewModels
         }
 
         public ObservableCollection<CardLibraryItemViewModel> Cards { get; set; } = new();
+        public ObservableCollection<CardLibraryItemViewModel> FilteredCards { get; set; } = new();
         public ObservableCollection<Color> Colors { get; set; } = new();
         public ObservableCollection<ColorFilter> ColorFilters { get; set; } = new();
+        public ObservableCollection<Expansion> Expansions { get; set; } = new();
+        public ObservableCollection<ExpansionFilter> ExpansionFilters { get; set; } = new();
+        public ObservableCollection<CategoryFilter> CategoryFilters { get; set; } = new();
         public ObservableCollection<Language> Languages { get; set; } = new();
 
         public RelayCommand OpenCardInfoCommand { get; }
@@ -57,7 +92,10 @@ namespace OnePiece_Labb2.ViewModels
         {
             await LoadLanguagesAsync();
             await LoadColorsAsync();
+            await LoadExpansionsAsync();
+            await LoadCategoriesAsync();
             await LoadCardsAsync(SelectedLanguage!);
+            FilterCards();
 
         }
 
@@ -133,6 +171,59 @@ namespace OnePiece_Labb2.ViewModels
             SelectedColorFilter = ColorFilters.First();
         }
 
+        private async Task LoadExpansionsAsync()
+        {
+            await using var context = new OnePieceContext();
+
+            var expansions = await context.Expansions.ToListAsync();
+
+            Expansions.Clear();
+            ExpansionFilters.Clear();
+
+            ExpansionFilters.Add(new ExpansionFilter
+            {
+                Name = "All expansions",
+                ExpansionID = null
+            });
+
+            foreach (var expansion in expansions)
+            {
+                Expansions.Add(expansion);
+
+                ExpansionFilters.Add(new ExpansionFilter
+                {
+                    Name = expansion.ExpansionCode,
+                    ExpansionID = expansion.ExpansionID
+                });
+            }
+
+            SelectedExpansionFilter = ExpansionFilters.First();
+        }
+        private async Task LoadCategoriesAsync()
+        {
+            await using var context = new OnePieceContext();
+
+            var categories = await context.Cards.Select(c => c.Category).Distinct().ToListAsync();
+
+            CategoryFilters.Clear();
+
+            CategoryFilters.Add(new CategoryFilter
+            {
+                Name = "All categories",
+            });
+
+            foreach (var category in categories)
+            {
+                CategoryFilters.Add(new CategoryFilter
+                {
+                    Name = category,
+                });
+
+            }
+
+            SelectedCategoryFilter = CategoryFilters.First();
+        }
+
         private async Task LoadLanguagesAsync()
         {
             await using var context = new OnePieceContext();
@@ -146,6 +237,7 @@ namespace OnePiece_Labb2.ViewModels
                 Languages.Add(language);
             }
             SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
+            
         }
 
         private void SelectLanguage()
@@ -156,6 +248,36 @@ namespace OnePiece_Labb2.ViewModels
 
 
         }
+        private void FilterCards()
+        {
+            var filtered = Cards.AsEnumerable();
 
+            if (SelectedColorFilter?.ColorID != null)
+            {
+                filtered = filtered.Where(c => c.CardVersion.Card.CardColors.Any(cc => cc.ColorID == SelectedColorFilter.ColorID));
+            }
+
+            if (SelectedExpansionFilter?.ExpansionID != null)
+            {
+                filtered = filtered.Where(c => c.CardVersion.Card.Expansion.ExpansionID == SelectedExpansionFilter.ExpansionID);
+            }
+
+            if (SelectedCategoryFilter?.Name != "All categories")
+            {
+                filtered = filtered.Where(c => c.CardVersion.Card.Category == SelectedCategoryFilter?.Name);
+            }
+
+            if (SelectedLanguage?.LanguageName != "English")
+            {
+                filtered = filtered.Where(c => c.CardVersion.LanguageID == SelectedLanguage?.LanguageID);
+            }
+
+            FilteredCards.Clear();
+
+            foreach (var card in filtered)
+            {
+                FilteredCards.Add(card);
+            }
+        }
     }
 }
