@@ -1,4 +1,5 @@
-﻿using System;
+﻿using OnePiece_Labb2.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -21,6 +22,16 @@ namespace OnePiece_Labb2.Views
         public CollectionView()
         {
             InitializeComponent();
+
+        }
+
+        private async void CollectionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DataContext is not CollectionViewModel viewModel)
+                return;
+
+            await viewModel.LoadCollectionCardsAsync();
+
         }
     }
 }

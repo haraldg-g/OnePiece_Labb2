@@ -21,6 +21,8 @@ namespace OnePiece_Labb2.Views
         public CardLibraryView()
         {
             InitializeComponent();
+            
         }
+   
     }
 }

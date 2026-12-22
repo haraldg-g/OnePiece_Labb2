@@ -3,6 +3,7 @@ using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.DTOs;
 using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Model.Filters;
 using OnePiece_Labb2.Services;
 using System;
 using System.Collections.Generic;
@@ -14,30 +15,50 @@ namespace OnePiece_Labb2.ViewModels
     internal class CardLibraryViewModel : ViewModelBase
     {
         private readonly MainWindowViewModel? _mainWindowViewModel;
-        private readonly OnePieceContext _onePieceContext;
 
-
-
-        public string SelectedLanguage { get; set; } = "English";
         private CardLibraryItemViewModel? _selectedCard;
+        private ColorFilter? _selectedColorFilter;
+        private Language? _selectedLanguage;
 
         public CardLibraryItemViewModel? SelectedCard
         {
             get => _selectedCard;
             set => SetProperty(ref _selectedCard, value);
         }
+        public ColorFilter? SelectedColorFilter
+        {
+            get => _selectedColorFilter;
+            set => SetProperty(ref _selectedColorFilter, value);
+        }
+
+        public Language? SelectedLanguage
+        {
+            get => _selectedLanguage;
+            set => SetProperty(ref _selectedLanguage, value);
+        }
 
         public ObservableCollection<CardLibraryItemViewModel> Cards { get; set; } = new();
+        public ObservableCollection<Color> Colors { get; set; } = new();
+        public ObservableCollection<ColorFilter> ColorFilters { get; set; } = new();
+        public ObservableCollection<Language> Languages { get; set; } = new();
+
         public RelayCommand OpenCardInfoCommand { get; }
 
-        public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel, OnePieceContext onePieceContext)
+        public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
-            _onePieceContext = onePieceContext;
 
-            LoadCards("English");
-
+            InitializeAsync();
+            
             OpenCardInfoCommand = new RelayCommand(OpenCardInfo);
+        }
+
+        public async void InitializeAsync()
+        {
+            await LoadLanguagesAsync();
+            await LoadColorsAsync();
+            await LoadCardsAsync(SelectedLanguage!);
+
         }
 
         private async void OpenCardInfo(object? obj)
@@ -49,22 +70,22 @@ namespace OnePiece_Labb2.ViewModels
 
             SelectedCard = selectedCard;
 
-            var viewModel = new CardInfoViewModel(_mainWindowViewModel, _onePieceContext, SelectedCard, _mainWindowViewModel.CollectionViewModel.Collections);
+            var viewModel = new CardInfoViewModel(_mainWindowViewModel,  SelectedCard, _mainWindowViewModel.CollectionViewModel.Collections);
             var window = new CardInfoDialog(viewModel);
 
             window.Owner = System.Windows.Application.Current.MainWindow;
             window.ShowDialog();
 
-          
         }
 
-        private void LoadCards(string language)
+        private async Task LoadCardsAsync(Language language)
         {
+            await using var context = new OnePieceContext();
 
-            var cards = _onePieceContext.CardVersions
-                .Where(c => c.Language.LanguageName == language)
+            var cards = await context.CardVersions
+                .Where(c => c.LanguageID == language.LanguageID)
                 .Include(c => c.Card)
-                .Select(c => new CardLibraryItemViewModel()
+                .Select(c => new CardLibraryItemViewModel
                 {
                     CardVersion = c,
                     ExternalID = c.ExternalID,
@@ -74,15 +95,57 @@ namespace OnePiece_Labb2.ViewModels
                     Category = c.Card.Category,
                     Cost = c.Card.Cost,
                     Variant = c.Variant
-                }).ToList();
+                })
+                .ToListAsync();
 
             Cards.Clear();
 
-            foreach (CardLibraryItemViewModel clivm in cards)
+            foreach (var card in cards)
+                Cards.Add(card);
+        }
+
+        private async Task LoadColorsAsync()
+        {
+            await using var context = new OnePieceContext();
+
+            var colors = await context.Colors.ToListAsync();
+
+            Colors.Clear();
+            ColorFilters.Clear();
+
+            ColorFilters.Add(new ColorFilter
             {
-                Cards.Add(clivm);
+                Name = "All colors",
+                ColorID = null
+            });
+
+            foreach (var color in colors)
+            {
+                Colors.Add(color);
+
+                ColorFilters.Add(new ColorFilter
+                {
+                    Name = color.ColorName,
+                    ColorID = color.ColorID
+                });
             }
-            
+
+            SelectedColorFilter = ColorFilters.First();
+        }
+
+        private async Task LoadLanguagesAsync()
+        {
+            await using var context = new OnePieceContext();
+
+            var languages = await context.Languages.ToListAsync();
+
+            Languages.Clear();
+
+            foreach (var language in languages)
+            {
+                Languages.Add(language);
+            }
+            SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
         }
 
         private void SelectLanguage()

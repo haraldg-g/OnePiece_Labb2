@@ -11,6 +11,28 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
              Background="#111827">
+    <UserControl.Resources>
+        <Style TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Background" Value="#1F2937"/>
+            <Setter Property="Foreground" Value="#F9FAFB"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#374151"/>
+                    <Setter Property="Foreground" Value="#D6A84F"/>
+                </Trigger>
+
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#374151"/>
+                    <Setter Property="Foreground" Value="#D6A84F"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="40"/>
@@ -41,12 +63,18 @@
             <ComboBox Grid.Column="1"
                       ItemsSource="{Binding Collections}"
                       SelectedItem="{Binding DataContext.SelectedCollection,
-                                   RelativeSource={RelativeSource AncestorType={x:Type Window}},
-                                   Mode=TwoWay}"
+                          RelativeSource={RelativeSource AncestorType={x:Type Window}},
+                          Mode=TwoWay}"
+                      SelectionChanged="CollectionComboBox_SelectionChanged"
                       DisplayMemberPath="CollectionName"
-                      MinWidth="130"
+                      Width="180"
                       Height="34"
                       Margin="0,0,8,0"
+                      Foreground="#1F2937"
+                      BorderBrush="#D6A84F"
+                      FontSize="13"
+                      FontWeight="SemiBold"
+                      Padding="8,4"
                       VerticalContentAlignment="Center"/>
 
             <!-- Add Collection -->
@@ -61,21 +89,15 @@
                     BorderThickness="0"
                     Cursor="Hand"/>     
         </Grid>
-        <vwp:VirtualizingItemsControl Grid.Row="1"
+        <vwp:VirtualizingItemsControl x:Name="CollectionItemsControl"
+                                      Grid.Row="1"
                  ItemsSource="{Binding CollectionCards}">
             <vwp:VirtualizingItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border CornerRadius="8"
+                    <Border Width="240"
+                        CornerRadius="8"
                          Padding="6"
                          Margin="6">
-
-                        <Border.InputBindings>
-                            <MouseBinding
-                                 MouseAction="LeftClick"
-                                 Command="{Binding DataContext.OpenCardCommand,
-                                     RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                 CommandParameter="{Binding}"/>
-                        </Border.InputBindings>
 
                         <Border.Style>
                             <Style TargetType="Border">
@@ -114,14 +136,9 @@
                                  <Run Text="{Binding CardVersion.DisplayVariant, Mode=OneWay}"/>
                             </TextBlock>
 
-                            <TextBlock 
-                                Foreground="White"
-                                FontSize="11"
-                                TextWrapping="Wrap">
-                                 <Run Text="Quantity:"/>
-                                 <Run Text=""/>
-                                 <Run Text="{Binding Quantity, Mode=OneWay}"/>
-                            </TextBlock>
+                            <TextBlock Text="{Binding Quantity, StringFormat='Quantity: {0}'}"
+                                       Foreground="#9CA3AF"
+                                       FontSize="11"/>
 
                         </StackPanel>
                     </Border>

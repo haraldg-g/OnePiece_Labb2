@@ -23,8 +23,7 @@ namespace OnePiece_Labb2
         {
             InitializeComponent();
 
-            var context = new OnePieceContext();
-            var viewModel = new MainWindowViewModel(context);
+            var viewModel = new MainWindowViewModel();
             DataContext = viewModel;
         }
     }

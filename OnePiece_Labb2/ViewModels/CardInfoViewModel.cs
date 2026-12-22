@@ -12,7 +12,6 @@ namespace OnePiece_Labb2.ViewModels
     internal class CardInfoViewModel : ViewModelBase
     {
         private MainWindowViewModel? _mainWindowViewModel;
-        private OnePieceContext _onePieceContext;
         private Collection? _selectedCollection;
         public event Action? CollectionUpdated;
 
@@ -31,9 +30,14 @@ namespace OnePiece_Labb2.ViewModels
             set
             {
                 if (SetProperty(ref _selectedCollection, value))
+                {
                     AddToCollectionCommand.RaiseCanExecuteChanged();
+                }
+                    
             }
         }
+
+
         public int Quantity
         {
             get => _quantity;
@@ -42,12 +46,11 @@ namespace OnePiece_Labb2.ViewModels
 
         
 
-        public CardInfoViewModel(MainWindowViewModel? mainWindowViewModel, OnePieceContext onePeiceContext, CardLibraryItemViewModel selectedCard, ObservableCollection<Collection> collections)
+        public CardInfoViewModel(MainWindowViewModel? mainWindowViewModel, CardLibraryItemViewModel selectedCard, ObservableCollection<Collection> collections)
         {
             Collections = collections;
             SelectedCard = selectedCard;
             _mainWindowViewModel = mainWindowViewModel;
-            _onePieceContext = onePeiceContext;
 
             IncreaseQuantityCommand = new RelayCommand(_ => Quantity++);
             DecreaseQuantityCommand = new RelayCommand(_ =>{if (Quantity > 1) Quantity--;});
@@ -59,7 +62,9 @@ namespace OnePiece_Labb2.ViewModels
             if (SelectedCollection == null)
                 return;
 
-            var existingCard = await _onePieceContext.CollectionCards.FirstOrDefaultAsync(cc =>
+            await using var context = new OnePieceContext();
+
+            var existingCard = await context.CollectionCards.FirstOrDefaultAsync(cc =>
         cc.CollectionID == SelectedCollection.CollectionID &&
         cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
 
@@ -69,18 +74,18 @@ namespace OnePiece_Labb2.ViewModels
                 CollectionCard collectionCard = new()
                 {
                     CollectionID = SelectedCollection.CollectionID,
-                    CardVersion = SelectedCard.CardVersion,
+                    CardVersionID = SelectedCard.CardVersion.CardVersionID,
                     Quantity = Quantity
                 };
 
-                _onePieceContext.CollectionCards.Add(collectionCard);
+                context.CollectionCards.Add(collectionCard);
             }
             else
             {
                 existingCard.Quantity += Quantity;
             }
 
-            await _onePieceContext.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             CollectionUpdated?.Invoke();
 

@@ -11,7 +11,6 @@ namespace OnePiece_Labb2.ViewModels
 {
     internal class CollectionViewModel : ViewModelBase
     {
-        private readonly OnePieceContext _onePieceContext;
 
         public RelayCommand OpenCreateCollectionCommand { get; }
 
@@ -21,10 +20,9 @@ namespace OnePiece_Labb2.ViewModels
         public ObservableCollection<Collection> Collections { get; set; } = new();
 
 
-        public CollectionViewModel(MainWindowViewModel? mainWindowViewModel, OnePieceContext onePieceContext)
+        public CollectionViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
-            _onePieceContext = onePieceContext;
 
             OpenCreateCollectionCommand = new RelayCommand(OpenCreateCollectionButton);
         }
@@ -37,14 +35,14 @@ namespace OnePiece_Labb2.ViewModels
         public async Task OpenCollectionAsync(Collection collection)
         {
             await LoadCollectionsAsync();
-            _mainWindowViewModel!.SelectedCollection = collection;
+            _mainWindowViewModel.SelectedCollection = Collections.FirstOrDefault(c => c.CollectionID == collection.CollectionID);
             await LoadCollectionCardsAsync();
-            _mainWindowViewModel!.ChangeCurrentView(_mainWindowViewModel.CollectionViewModel);
+            _mainWindowViewModel.ChangeCurrentView(_mainWindowViewModel.CollectionViewModel);
         }
 
         public async Task OpenCreateCollection()
         {
-            var viewModel = new CreateCollectionViewModel(_onePieceContext, Collections);
+            var viewModel = new CreateCollectionViewModel(Collections);
             var window = new CreateCollectionDialog(viewModel);
 
             window.Owner = System.Windows.Application.Current.MainWindow;
@@ -57,8 +55,10 @@ namespace OnePiece_Labb2.ViewModels
 
         }
 
-        private async Task LoadCollectionCardsAsync()
+        public async Task LoadCollectionCardsAsync()
         {
+            await using var context = new OnePieceContext();
+
             CollectionCards.Clear();
 
             var selectedCollection = _mainWindowViewModel?.SelectedCollection;
@@ -66,7 +66,7 @@ namespace OnePiece_Labb2.ViewModels
             if (selectedCollection == null)
                 return;
 
-            var collectionCards = await _onePieceContext.CollectionCards
+            var collectionCards = await context.CollectionCards
                 .Include(cc => cc.CardVersion)
                     .ThenInclude(cv => cv.Card)
                 .Where(cc => cc.CollectionID == selectedCollection.CollectionID)
@@ -76,11 +76,13 @@ namespace OnePiece_Labb2.ViewModels
             {
                 CollectionCards.Add(card);
             }
+
         }
 
         public async Task LoadCollectionsAsync()
         {
-            var collections = await _onePieceContext.Collections.ToListAsync();
+            await using var context = new OnePieceContext();
+            var collections = await context.Collections.ToListAsync();
 
             Collections.Clear();
 

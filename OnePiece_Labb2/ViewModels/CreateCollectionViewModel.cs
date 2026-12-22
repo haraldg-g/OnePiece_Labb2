@@ -11,7 +11,6 @@ namespace OnePiece_Labb2.ViewModels
     internal class CreateCollectionViewModel : ViewModelBase
     {
         private string _collectionName = string.Empty;
-        private readonly OnePieceContext _onePieceContext;
 
         public ObservableCollection<Collection> Collections { get; }
         public event Action? CollectionCreated;
@@ -31,10 +30,9 @@ namespace OnePiece_Labb2.ViewModels
             }
         }
 
-        public CreateCollectionViewModel(OnePieceContext onePieceContext, ObservableCollection<Collection> collections)
+        public CreateCollectionViewModel(ObservableCollection<Collection> collections)
         {
 
-            _onePieceContext = onePieceContext;
             CreateCollectionCommand = new RelayCommand(CreateCollection, CanCreateCollection);
             Collections = collections;
 
@@ -43,17 +41,18 @@ namespace OnePiece_Labb2.ViewModels
 
         private async void CreateCollection(object? obj)
         {
+            await using var context = new OnePieceContext();
+
             Collection collection = new()
             {
                 CollectionName = CollectionName
             };
 
+            context.Collections.Add(collection);
+
+            await context.SaveChangesAsync();
+
             CreatedCollection = collection;
-
-            _onePieceContext.Collections.Add(collection);
-
-            await _onePieceContext.SaveChangesAsync();
-
             CollectionCreated?.Invoke();
 
         }

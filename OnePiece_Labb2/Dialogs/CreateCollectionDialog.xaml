@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:OnePiece_Labb2.Dialogs"
         xmlns:views="clr-namespace:OnePiece_Labb2.Views"
         mc:Ignorable="d"
-        Title="Create Collection" Height="450" Width="800">
+        Title="Create Collection" Height="450" Width="400">
 
     <views:CreateCollectionView />
 </Window>

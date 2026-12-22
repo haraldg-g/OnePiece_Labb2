@@ -8,7 +8,6 @@ namespace OnePiece_Labb2.ViewModels
     internal class MainWindowViewModel : ViewModelBase
     {
         private object? _currentView;
-        private readonly OnePieceContext _onePieceContext;
         private Collection? _selectedCollection;
 
         public CardLibraryViewModel? CardLibraryViewModel { get; }
@@ -36,14 +35,14 @@ namespace OnePiece_Labb2.ViewModels
         {
             get => _selectedCollection;
             set => SetProperty(ref _selectedCollection, value);
+            
         }
 
-        public MainWindowViewModel(OnePieceContext onePieceContext)
+        public MainWindowViewModel()
         {
-            _onePieceContext = onePieceContext;
 
-            CardLibraryViewModel = new CardLibraryViewModel(this, _onePieceContext);
-            CollectionViewModel = new CollectionViewModel(this, _onePieceContext);
+            CardLibraryViewModel = new CardLibraryViewModel(this);
+            CollectionViewModel = new CollectionViewModel(this);
             DeckBuilderViewModel = new DeckBuilderViewModel(this);
             DeckComparisonViewModel = new DeckComparisonViewModel(this);
 
@@ -67,7 +66,9 @@ namespace OnePiece_Labb2.ViewModels
 
         private async void ShowCollection(object? obj)
         {
-            SelectedCollection = _onePieceContext.Collections.FirstOrDefault();
+            await using var context = new OnePieceContext();
+
+            SelectedCollection = context.Collections.FirstOrDefault();
 
             if (CollectionViewModel == null)
                 return;
