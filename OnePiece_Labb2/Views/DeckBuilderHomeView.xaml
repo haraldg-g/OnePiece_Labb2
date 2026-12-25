@@ -1,0 +1,75 @@
+﻿<UserControl x:Class="OnePiece_Labb2.Views.DeckBuilderHomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:OnePiece_Labb2.Views"
+             xmlns:viewmodels="clr-namespace:OnePiece_Labb2.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800"
+             Background="#111827">
+    
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Text="Deck Builder"
+               FontSize="24"
+               FontWeight="Bold"
+               Foreground="White"
+               Margin="0,0,0,25"/>
+
+        <!-- Create new deck -->
+        <Button Grid.Row="1"
+            Content="Create new Deck"
+            Command="{Binding OpenCreateDeckCommand}"
+            Height="65"
+            Background="#F97316"
+            Foreground="#111827"
+            FontWeight="Bold"
+            BorderThickness="0"
+            Cursor="Hand"/>
+
+        <!-- Divider -->
+        <TextBlock Grid.Row="2"
+               Text="OR"
+               Foreground="#D6A84F"
+               FontWeight="SemiBold"
+               HorizontalAlignment="Center"
+               Margin="0,30,0,30"/>
+
+        <!-- Existing decks -->
+        <StackPanel Grid.Row="3"
+                Margin="20,0,0,0">
+
+            <TextBlock Text="Choose From Existing Decks:"
+                   Foreground="White"
+                   FontSize="15"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+            <ListBox ItemsSource="{Binding Decks}"
+                 SelectedItem="{Binding SelectedDeck}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Foreground="#D6A84F">
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding DeckName}"
+                   Padding="5"
+                   FontSize="14"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+            </ListBox>
+        </StackPanel>
+
+    </Grid>
+</UserControl>
