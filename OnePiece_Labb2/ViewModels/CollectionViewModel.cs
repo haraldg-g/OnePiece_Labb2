@@ -11,20 +11,49 @@ namespace OnePiece_Labb2.ViewModels
 {
     internal class CollectionViewModel : ViewModelBase
     {
-
+        private CollectionCard? _selectedCard;
         public RelayCommand OpenCreateCollectionCommand { get; }
+        public RelayCommand OpenCardInfoCollectionCommand { get; }
 
         private readonly MainWindowViewModel? _mainWindowViewModel;
 
         public ObservableCollection<CollectionCard> CollectionCards { get; set; } = new();
         public ObservableCollection<Collection> Collections { get; set; } = new();
-
+      
+        public CollectionCard? SelectedCard
+        {
+            get => _selectedCard;
+            set => SetProperty(ref _selectedCard, value);
+        }
 
         public CollectionViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
 
             OpenCreateCollectionCommand = new RelayCommand(OpenCreateCollectionButton);
+            OpenCardInfoCollectionCommand = new RelayCommand(OpenCardInfoCollection);
+        }
+
+        private async void OpenCardInfoCollection(object? obj)
+        {
+            if (obj is not CollectionCard selectedCard)
+                return;
+
+            SelectedCard = selectedCard;
+            var collection = SelectedCard.Collection;
+
+            var viewModel = new CardInfoViewModel(_mainWindowViewModel, SelectedCard, collection);
+            var window = new CardInfoDialog(viewModel);
+
+            viewModel.IsCollectionView = true;
+
+            viewModel.CollectionUpdated += async () =>
+            {
+                await LoadCollectionCardsAsync();
+            };
+
+            window.Owner = System.Windows.Application.Current.MainWindow;
+            window.ShowDialog();
         }
 
         private async void OpenCreateCollectionButton(object? obj)
@@ -69,6 +98,7 @@ namespace OnePiece_Labb2.ViewModels
             var collectionCards = await context.CollectionCards
                 .Include(cc => cc.CardVersion)
                     .ThenInclude(cv => cv.Card)
+                .Include(cc => cc.Collection)
                 .Where(cc => cc.CollectionID == selectedCollection.CollectionID)
                 .ToListAsync();
 

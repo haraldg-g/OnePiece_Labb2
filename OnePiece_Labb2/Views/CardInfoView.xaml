@@ -64,37 +64,57 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <Border Background="#1F2937"
+                        Padding="12"
+                        CornerRadius="8"
+                        Margin="0,0,0,18"
+                        Visibility="{Binding SelectCollectionVisibility}">
 
-            <!-- Select Collection -->
-            <TextBlock Text="Select Collection"
-                       Foreground="White"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,6"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedCollection.CollectionName,
+                                  StringFormat='Selected Collection: {0}'}"
+                   Foreground="White"
+                   FontWeight="SemiBold"/>
 
-            <ComboBox
-                ItemsSource="{Binding Collections}"
-                DisplayMemberPath="CollectionName"
-                SelectedItem="{Binding SelectedCollection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                Height="36"
-                Margin="0,0,0,18"/>
+                    <TextBlock Text="{Binding CurrentQuantity,
+                                  StringFormat='Current Quantity: {0}'}"
+                   Foreground="#D6A84F"
+                   FontSize="12"
+                   Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding ShowCollectionsVisibility}">
+
+                <TextBlock Text="Select Collection"
+               Foreground="White"
+               FontWeight="SemiBold"
+               Margin="0,0,0,6"/>
+
+                <ComboBox ItemsSource="{Binding Collections}"
+              DisplayMemberPath="CollectionName"
+              SelectedItem="{Binding SelectedCollection, Mode=TwoWay}"
+              Height="36"
+              Margin="0,0,0,18"/>
+            </StackPanel>
 
             <!-- Quantity -->
             <TextBlock Text="Quantity"
-                       Foreground="White"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,6"/>
+           Foreground="White"
+           FontWeight="SemiBold"
+           Margin="0,0,0,6"/>
 
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="60"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Button Grid.Column="0"
                         Content="−"
                         FontSize="20"
-                        Height="36"
+                        Height="44"
                         Margin="0,0,6,0"
                         Command="{Binding DecreaseQuantityCommand}"/>
 
@@ -103,25 +123,66 @@
                          FontSize="16"
                          TextAlignment="Center"
                          VerticalContentAlignment="Center"
-                         Height="36"/>
+                         Height="44"/>
 
                 <Button Grid.Column="2"
                         Content="+"
                         FontSize="20"
-                        Height="36"
+                        Height="44"
                         Margin="6,0,0,0"
                         Command="{Binding IncreaseQuantityCommand}"/>
             </Grid>
 
-            <!-- Add button -->
+            <!-- Quantity actions -->
+            <Grid Visibility="{Binding SelectCollectionVisibility}"
+      Margin="0,0,0,8">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+            Content="Remove Amount&#x0a;from Collection"
+            Command="{Binding RemoveAmountCommand, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+            Height="52"
+            Margin="0,0,5,0"
+            Background="#D6A84F"
+            Foreground="#111827"
+            FontWeight="SemiBold"
+            BorderThickness="0"/>
+
+                <Button Grid.Column="1"
+            Content="Add amount to&#x0a;Collection"
+            Command="{Binding AddAmountCommand}"
+            Height="52"
+            Margin="5,0,0,0"
+            Background="#D6A84F"
+            Foreground="#111827"
+            FontWeight="SemiBold"
+            BorderThickness="0"/>
+            </Grid>
+
+            <!-- Add card from Card Library -->
             <Button Content="Add to Collection"
-                    Command="{Binding AddToCollectionCommand}"
-                    Height="42"
-                    Background="#D6A84F"
-                    Foreground="#111827"
-                    FontWeight="Bold"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
+        Command="{Binding AddToCollectionCommand}"
+        Height="48"
+        Background="#D6A84F"
+        Foreground="#111827"
+        FontWeight="Bold"
+        BorderThickness="0"
+        Visibility="{Binding AddButtonVisibility}"/>
+
+            <!-- Remove entire card -->
+            <Button Content="Remove Card from Collection"
+        Command="{Binding RemoveFromCollectionCommand}"
+        Height="52"
+        Background="#DC2626"
+        Foreground="White"
+        FontWeight="Bold"
+        BorderThickness="0"
+        Margin="0,0,0,0"
+        Visibility="{Binding RemoveButtonVisibility}"/>
 
         </StackPanel>
     </Border>

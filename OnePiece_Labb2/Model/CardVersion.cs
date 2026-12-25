@@ -22,5 +22,13 @@ namespace OnePiece_Labb2.Model
         public ICollection<DeckCard> DeckCards { get; set; } = new List<DeckCard>();
         public ICollection<CollectionCard> CollectionCards { get; set; } = new List<CollectionCard>();
         public ICollection<Deck> LeaderDecks { get; set; } = new List<Deck>();
+
+        public string DisplayVariant => Variant switch
+        {
+            "base" => "Base Card",
+            "parallel" => "Alternate Art",
+            "reprint" => "Reprint",
+            _ => Variant
+        };
     }
 }

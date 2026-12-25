@@ -99,6 +99,14 @@
                          Padding="6"
                          Margin="6">
 
+                        <Border.InputBindings>
+                            <MouseBinding
+                                MouseAction="LeftClick"
+                                Command="{Binding DataContext.OpenCardInfoCollectionCommand,
+                                    RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                        </Border.InputBindings>
+
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="Background" Value="#1F2937"/>

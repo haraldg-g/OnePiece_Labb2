@@ -16,9 +16,11 @@ namespace OnePiece_Labb2.ViewModels
         public string Name { get; set; }
         public string PictureURL { get; set; }
         public string Variant { get; set; }
+        public Expansion Expansion { get; set; }
         public string Category { get; set; }
         public int? Cost { get; set; }
         public CardVersion CardVersion { get; set; }
+        public CardColor CardColor { get; set; }
 
         public string LocalImagePath
         {

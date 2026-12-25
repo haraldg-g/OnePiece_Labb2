@@ -116,27 +116,20 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBox Grid.Column="0"
-                     Text="{Binding SearchText,
-                         UpdateSourceTrigger=PropertyChanged}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      Height="42"
                      Background="#1F2937"
                      Foreground="#F9FAFB"
                      BorderThickness="0"
                      FontSize="14"
                      Padding="12,8"
-                     VerticalContentAlignment="Center"/>
+                     VerticalContentAlignment="Center">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter"
+                                    Command="{Binding SearchTextCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
 
-                <Button Grid.Column="1"
-                    Content="☷"
-                    Width="42"
-                    Height="42"
-                    Margin="8,0,0,0"
-                    Background="#D6A84F"
-                    Foreground="#111827"
-                    FontSize="18"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Command="{Binding ToggleFiltersCommand}"/>
             </Grid>
 
             <!-- Filter options -->
@@ -179,12 +172,6 @@
                        Foreground="#9CA3AF"
                        FontSize="12"
                        VerticalAlignment="Center"/>
-
-                <ComboBox Grid.Column="1"
-                      Width="160"
-                      Height="30"
-                      ItemsSource="{Binding SortOptions}"
-                      SelectedItem="{Binding SelectedSortOption}"/>
             </Grid>
 
         </StackPanel>

@@ -15,13 +15,20 @@ namespace OnePiece_Labb2.ViewModels
     internal class CardLibraryViewModel : ViewModelBase
     {
         private readonly MainWindowViewModel? _mainWindowViewModel;
-
+        private string _searchText = string.Empty;
+        private bool _isInitialized;
+        private int _resultCount;
         private CardLibraryItemViewModel? _selectedCard;
         private ColorFilter? _selectedColorFilter;
         private ExpansionFilter? _selectedExpansionFilter;
         private CategoryFilter _selectedCategoryFilter;
         private Language? _selectedLanguage;
 
+        public int ResultCount
+        {
+            get => _resultCount;
+            set => SetProperty(ref _resultCount, value);
+        }
         public CardLibraryItemViewModel? SelectedCard
         {
             get => _selectedCard;
@@ -55,9 +62,9 @@ namespace OnePiece_Labb2.ViewModels
             get => _selectedCategoryFilter;
             set
             {
-                if (SetProperty(ref _selectedCategoryFilter, value))
+                if (SetProperty(ref _selectedCategoryFilter, value) && _isInitialized)
                 {
-                    FilterCards();
+                    ChangeLanguage();
                 }
             }
         }
@@ -65,11 +72,23 @@ namespace OnePiece_Labb2.ViewModels
         public Language? SelectedLanguage
         {
             get => _selectedLanguage;
-            set => SetProperty(ref _selectedLanguage, value);
+            set
+            {
+                if (SetProperty(ref _selectedLanguage, value))
+                {
+                    ChangeLanguage();
+                }
+            }
+        }
+        public string SearchText
+        {
+            get => _searchText;
+            set => SetProperty(ref _searchText, value);
         }
 
         public ObservableCollection<CardLibraryItemViewModel> Cards { get; set; } = new();
         public ObservableCollection<CardLibraryItemViewModel> FilteredCards { get; set; } = new();
+        public ObservableCollection<CardLibraryItemViewModel> CardColors { get; set; } = new();
         public ObservableCollection<Color> Colors { get; set; } = new();
         public ObservableCollection<ColorFilter> ColorFilters { get; set; } = new();
         public ObservableCollection<Expansion> Expansions { get; set; } = new();
@@ -78,6 +97,7 @@ namespace OnePiece_Labb2.ViewModels
         public ObservableCollection<Language> Languages { get; set; } = new();
 
         public RelayCommand OpenCardInfoCommand { get; }
+        public RelayCommand SearchTextCommand { get; }
 
         public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel)
         {
@@ -86,6 +106,12 @@ namespace OnePiece_Labb2.ViewModels
             InitializeAsync();
             
             OpenCardInfoCommand = new RelayCommand(OpenCardInfo);
+            SearchTextCommand = new RelayCommand(SearchTextMethod);
+        }
+
+        private void SearchTextMethod(object? obj)
+        {
+            FilterCards();
         }
 
         public async void InitializeAsync()
@@ -94,8 +120,13 @@ namespace OnePiece_Labb2.ViewModels
             await LoadColorsAsync();
             await LoadExpansionsAsync();
             await LoadCategoriesAsync();
+
+            SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
+
             await LoadCardsAsync(SelectedLanguage!);
             FilterCards();
+
+            _isInitialized = true;
 
         }
 
@@ -123,6 +154,7 @@ namespace OnePiece_Labb2.ViewModels
             var cards = await context.CardVersions
                 .Where(c => c.LanguageID == language.LanguageID)
                 .Include(c => c.Card)
+                .ThenInclude(c => c.CardColors)
                 .Select(c => new CardLibraryItemViewModel
                 {
                     CardVersion = c,
@@ -132,7 +164,8 @@ namespace OnePiece_Labb2.ViewModels
                     PictureURL = c.PictureURL,
                     Category = c.Card.Category,
                     Cost = c.Card.Cost,
-                    Variant = c.Variant
+                    Variant = c.Variant,
+                    Expansion = c.Card.Expansion
                 })
                 .ToListAsync();
 
@@ -239,18 +272,16 @@ namespace OnePiece_Labb2.ViewModels
             SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
             
         }
-
-        private void SelectLanguage()
-        {
-            using var db = new OnePieceContext();
-
-            var language = db.CardVersions.Select(cv => cv.Language).ToList();
-
-
-        }
         private void FilterCards()
         {
             var filtered = Cards.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                filtered = filtered.Where(c =>
+                            c.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                            c.CardNumber.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+            }
 
             if (SelectedColorFilter?.ColorID != null)
             {
@@ -267,17 +298,24 @@ namespace OnePiece_Labb2.ViewModels
                 filtered = filtered.Where(c => c.CardVersion.Card.Category == SelectedCategoryFilter?.Name);
             }
 
-            if (SelectedLanguage?.LanguageName != "English")
-            {
-                filtered = filtered.Where(c => c.CardVersion.LanguageID == SelectedLanguage?.LanguageID);
-            }
-
             FilteredCards.Clear();
 
             foreach (var card in filtered)
             {
                 FilteredCards.Add(card);
             }
+
+            ResultCount = FilteredCards.Count();
+        }
+              
+        private async void ChangeLanguage()
+        {
+            if (SelectedLanguage == null)
+                return;
+
+            await LoadCardsAsync(SelectedLanguage);
+            FilterCards();
         }
     }
-}
+}  
+
