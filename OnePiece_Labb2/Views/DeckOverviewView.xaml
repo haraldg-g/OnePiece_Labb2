@@ -23,7 +23,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel>
-                <TextBlock Text="Blue Rocks"
+                <TextBlock Text="{Binding SelectedDeck.DeckName}"
                            FontSize="26"
                            FontWeight="Bold"
                            Foreground="#F9FAFB"/>
@@ -38,16 +38,8 @@
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
 
-                <Border Background="#166534"
-                        CornerRadius="5"
-                        Padding="10,6"
-                        Margin="0,0,10,0">
-                    <TextBlock Text="50 / 50 cards"
-                               Foreground="#F9FAFB"
-                               FontWeight="SemiBold"/>
-                </Border>
-
                 <Button Content="Edit Deck"
+                        Command="{Binding EditDeckCommand}"
                         Padding="15,8"
                         Background="#D6A84F"
                         Foreground="#111827"
@@ -56,6 +48,7 @@
                         Margin="0,0,8,0"/>
 
                 <Button Content="Export"
+                        Command="{Binding ExportDeckCommand}"
                         Padding="15,8"
                         Background="#F97316"
                         Foreground="#111827"
@@ -91,11 +84,9 @@
                         Height="135"
                         Background="#374151"
                         CornerRadius="5">
-                    <TextBlock Text="Leader Image"
-                               Foreground="#9CA3AF"
+                    <Image Source="{Binding SelectedDeck.LeaderCardVersion.PictureURL}"
                                HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               TextAlignment="Center"/>
+                               VerticalAlignment="Center"/>
                 </Border>
 
                 <StackPanel Grid.Column="1"
@@ -107,17 +98,17 @@
                                FontSize="12"
                                FontWeight="Bold"/>
 
-                    <TextBlock Text="Rocks D. Xebec"
+                    <TextBlock Text="{Binding SelectedDeck.LeaderCardVersion.Name}"
                                Foreground="#F9FAFB"
                                FontSize="22"
                                FontWeight="Bold"
                                Margin="0,5,0,5"/>
 
-                    <TextBlock Text="OP13-079"
+                    <TextBlock Text="{Binding SelectedDeck.LeaderCardVersion.Card.CardNumber}"
                                Foreground="#9CA3AF"
                                FontSize="13"/>
 
-                    <TextBlock Text="Purple / Blue"
+                    <TextBlock Text="{Binding SelectedDeck.LeaderColors}"
                                Foreground="#D6A84F"
                                FontSize="13"
                                Margin="0,5,0,0"/>
@@ -133,13 +124,13 @@
                        FontWeight="SemiBold"
                        Margin="0,0,0,10"/>
 
-            <UniformGrid Columns="3">
+            <UniformGrid Columns="4">
                 <Border Background="#1F2937"
                         CornerRadius="6"
                         Padding="15"
                         Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="50"
+                        <TextBlock Text="{Binding SelectedDeck.TotalCards}"
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
@@ -153,11 +144,11 @@
                         Padding="15"
                         Margin="4,0">
                     <StackPanel>
-                        <TextBlock Text="28"
+                        <TextBlock Text="1"
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
-                        <TextBlock Text="Characters"
+                        <TextBlock Text="Leader"
                                    Foreground="#9CA3AF"/>
                     </StackPanel>
                 </Border>
@@ -167,7 +158,20 @@
                         Padding="15"
                         Margin="8,0,0,0">
                     <StackPanel>
-                        <TextBlock Text="12"
+                        <TextBlock Text="{Binding SelectedDeck.CharacterCount}"
+                                   Foreground="#F9FAFB"
+                                   FontSize="26"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="Characters"
+                                   Foreground="#9CA3AF"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1F2937"
+                        CornerRadius="6"
+                        Padding="15"
+                        Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedDeck.EventCount}"
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
@@ -175,6 +179,7 @@
                                    Foreground="#9CA3AF"/>
                     </StackPanel>
                 </Border>
+
             </UniformGrid>
         </StackPanel>
 
@@ -192,6 +197,7 @@
                        Margin="0,0,0,10"/>
 
             <ListBox Grid.Row="1"
+                     ItemsSource="{Binding SelectedDeck.DeckCards}"
                      Background="Transparent"
                      BorderThickness="0"
                      Foreground="#F9FAFB">
@@ -210,11 +216,11 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel>
-                                    <TextBlock Text="Example Card"
+                                    <TextBlock Text="{Binding CardVersion.Name}"
                                                FontWeight="SemiBold"
                                                Foreground="#F9FAFB"/>
 
-                                    <TextBlock Text="OP18-031"
+                                    <TextBlock Text="{Binding CardVersion.Card.CardNumber}"
                                                FontSize="12"
                                                Foreground="#9CA3AF"
                                                Margin="0,3,0,0"/>
@@ -225,7 +231,7 @@
                                         CornerRadius="4"
                                         Padding="10,5"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="4x"
+                                    <TextBlock Text="{Binding Quantity}"
                                                Foreground="#D6A84F"
                                                FontWeight="Bold"/>
                                 </Border>
