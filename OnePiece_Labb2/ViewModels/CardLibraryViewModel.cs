@@ -8,6 +8,7 @@ using OnePiece_Labb2.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text;
 
 namespace OnePiece_Labb2.ViewModels 
@@ -116,15 +117,32 @@ namespace OnePiece_Labb2.ViewModels
 
         public async void InitializeAsync()
         {
-            await LoadLanguagesAsync();
-            await LoadColorsAsync();
-            await LoadExpansionsAsync();
-            await LoadCategoriesAsync();
+            var sw = Stopwatch.StartNew();
 
+            await LoadLanguagesAsync();
+            Debug.WriteLine($"Languages: {sw.ElapsedMilliseconds} ms");
+
+            sw.Restart();
+            await LoadColorsAsync();
+            Debug.WriteLine($"Colors: {sw.ElapsedMilliseconds} ms");
+
+            sw.Restart();
+            await LoadExpansionsAsync();
+            Debug.WriteLine($"Expansions: {sw.ElapsedMilliseconds} ms");
+
+            sw.Restart();
+            await LoadCategoriesAsync();
+            Debug.WriteLine($"Categories: {sw.ElapsedMilliseconds} ms");
+
+            sw.Restart();
             SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
 
             await LoadCardsAsync(SelectedLanguage!);
+            Debug.WriteLine($"Cards: {sw.ElapsedMilliseconds} ms");
+
+            sw.Restart();
             FilterCards();
+            Debug.WriteLine($"Filter: {sw.ElapsedMilliseconds} ms");
 
             _isInitialized = true;
 

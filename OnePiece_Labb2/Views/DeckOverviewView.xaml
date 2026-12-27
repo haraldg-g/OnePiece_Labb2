@@ -124,13 +124,13 @@
                        FontWeight="SemiBold"
                        Margin="0,0,0,10"/>
 
-            <UniformGrid Columns="4">
+            <UniformGrid Columns="5">
                 <Border Background="#1F2937"
                         CornerRadius="6"
                         Padding="15"
                         Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="{Binding SelectedDeck.TotalCards}"
+                        <TextBlock Text="{Binding SelectedDeck.TotalCards, StringFormat={}{0}/51}"
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
@@ -162,7 +162,7 @@
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
-                        <TextBlock Text="Characters"
+                        <TextBlock Text="Character Cards"
                                    Foreground="#9CA3AF"/>
                     </StackPanel>
                 </Border>
@@ -175,7 +175,20 @@
                                    Foreground="#F9FAFB"
                                    FontSize="26"
                                    FontWeight="Bold"/>
-                        <TextBlock Text="Events"
+                        <TextBlock Text="Event Cards"
+                                   Foreground="#9CA3AF"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#1F2937"
+                        CornerRadius="6"
+                        Padding="15"
+                        Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedDeck.StageCount}"
+                                   Foreground="#F9FAFB"
+                                   FontSize="26"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="Stage Cards"
                                    Foreground="#9CA3AF"/>
                     </StackPanel>
                 </Border>
@@ -200,14 +213,16 @@
                      ItemsSource="{Binding SelectedDeck.DeckCards}"
                      Background="Transparent"
                      BorderThickness="0"
-                     Foreground="#F9FAFB">
+                     Foreground="#F9FAFB"
+                     HorizontalContentAlignment="Stretch">
 
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#1F2937"
+                        <Border Background="{Binding CardVersion.Card.CategoryBackground}"
                                 CornerRadius="5"
                                 Padding="10"
-                                Margin="0,0,0,6">
+                                Margin="0,0,0,6"
+                                HorizontalAlignment="Stretch">
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -239,7 +254,12 @@
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
-
+                
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
             </ListBox>
         </Grid>
 

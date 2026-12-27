@@ -18,6 +18,8 @@ namespace OnePiece_Labb2.Model
         [NotMapped]
         public int EventCount => DeckCards.Where(dc => dc.CardVersion.Card.Category == "event").Sum(dc => dc.Quantity);
         [NotMapped]
+        public int StageCount => DeckCards.Where(dc => dc.CardVersion.Card.Category == "stage").Sum(dc => dc.Quantity);
+        [NotMapped]
         public string LeaderColors => LeaderCardVersion == null ? string.Empty : string.Join(" / ", LeaderCardVersion.Card.CardColors.Select(cc => cc.Color.ColorName));
 
         public ICollection<DeckCard> DeckCards { get; set; } = new List<DeckCard>();

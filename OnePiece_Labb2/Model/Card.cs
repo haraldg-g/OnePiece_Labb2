@@ -1,4 +1,6 @@
 ﻿using OnePiece_Labb2.Interfaces;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Windows.Media;
 
 namespace OnePiece_Labb2.Model
 {
@@ -15,5 +17,23 @@ namespace OnePiece_Labb2.Model
 
         public ICollection<CardColor> CardColors { get; set; } = new List<CardColor>();
         public ICollection<CardVersion> CardVersions { get; set; } = new List<CardVersion>();
+
+        [NotMapped]
+        public string DisplayCategory => Category switch
+        {
+            "character" => "Character",
+            "event" => "Event",
+            "stage" => "Stage",
+            _ => Category
+        };
+
+        [NotMapped]
+        public Brush CategoryBackground => Category switch
+        {
+            "character" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(38, 59, 80)),
+            "event" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(73, 53, 43)),
+            "stage" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(41, 67, 51)),
+            _ => Brushes.Transparent
+        };
     }
 }
