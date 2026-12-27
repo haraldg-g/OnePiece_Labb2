@@ -64,6 +64,9 @@
         <DataTemplate DataType="{x:Type viewmodels:DeckBuilderViewModel}">
             <views:DeckBuilderView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:DeckComparisonViewModel}">
+            <views:DeckComparisonView/>
+        </DataTemplate>
 
     </Window.Resources>
     
