@@ -1,0 +1,178 @@
+﻿<UserControl x:Class="OnePiece_Labb2.Views.DeckComparisonDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:OnePiece_Labb2.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Border Background="#111827"
+            BorderBrush="#374151"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="24"
+            Margin="12">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{Binding SelectedDeckComparison.DeckName}"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="#F9FAFB"
+                           VerticalAlignment="Center"/>
+
+                <Border Grid.Column="1"
+                        Background="#3F1D16"
+                        CornerRadius="12"
+                        Padding="10,5">
+                    <TextBlock Text="{Binding SelectedDeckComparison.MissingCards, StringFormat={}{0} missing}"
+                               Foreground="#F97316"
+                               FontWeight="SemiBold"/>
+                </Border>
+            </Grid>
+
+            <!-- Progress -->
+            <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <TextBlock Text="{Binding SelectedDeckComparison.CardProgress}"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="#F9FAFB"/>
+
+                    <TextBlock Text="{Binding SelectedDeckComparison.CompletionPercentage, StringFormat={}{0:F0}% complete}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Foreground="#D1D5DB"
+                               FontSize="14"/>
+                </Grid>
+
+                <ProgressBar Grid.Row="1"
+                             Value="{Binding SelectedDeckComparison.CompletionPercentage, Mode=OneWay}"
+                             Maximum="100"
+                             Height="10"
+                             Margin="0,12,0,0"
+                             Background="#374151"
+                             Foreground="#D6A84F"
+                             BorderThickness="0"/>
+            </Grid>
+
+            <!-- Section heading -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                <TextBlock Text="Missing cards"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#F9FAFB"/>
+
+                <TextBlock Text="Showing the cards and quantities you still need."
+                           FontSize="13"
+                           Foreground="#D1D5DB"
+                           Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <!-- Missing cards list -->
+            <ScrollViewer Grid.Row="3"
+                          VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding SelectedDeckComparison.CardComparisons}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#374151"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="0,12">
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Card image placeholder -->
+                                    <Border Width="48"
+                                            Height="60"
+                                            Background="#374151"
+                                            CornerRadius="6"
+                                            ClipToBounds="True">
+
+                                        <Image Source="{Binding CardVersion.PictureURL}"
+                                                Stretch="UniformToFill"/>
+
+                                    </Border>
+
+                                    <!-- Card information -->
+                                    <StackPanel Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Margin="10,0">
+
+                                        <TextBlock Text="{Binding CardVersion.Card.CardName}"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#F9FAFB"/>
+
+                                        <TextBlock Text="{Binding CardVersion.Card.CardNumber}"
+                                                   FontSize="13"
+                                                   Foreground="#D1D5DB"
+                                                   Margin="0,3,0,0"/>
+
+                                        <TextBlock Foreground="#D1D5DB"
+                                                   FontSize="12"
+                                                   Margin="0,3,0,0">
+                                            <Run Text="{Binding OwnedQuantity}"/>
+                                            <Run Text=" / "/>
+                                            <Run Text="{Binding RequiredQuantity}"/>
+                                            <Run Text=" owned"/>
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- Missing quantity -->
+                                    <Border Grid.Column="2"
+                                            Background="#3F1D16"
+                                            CornerRadius="12"
+                                            Padding="10,5"
+                                            VerticalAlignment="Center">
+
+                                        <TextBlock Text="{Binding MissingQuantity, StringFormat=Need {0}}"
+                                                   Foreground="#F97316"
+                                                   FontWeight="SemiBold"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Close button -->
+            <Button Grid.Row="4"
+                    Content="Close"
+                    Width="100"
+                    Height="34"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0"
+                    Background="#374151"
+                    Foreground="#F9FAFB"
+                    BorderThickness="0"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"
+                    IsCancel="True"/>
+        </Grid>
+    </Border>
+</UserControl>

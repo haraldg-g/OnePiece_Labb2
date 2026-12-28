@@ -50,6 +50,7 @@ namespace OnePiece_Labb2.ViewModels
             viewModel.CollectionUpdated += async () =>
             {
                 await LoadCollectionCardsAsync();
+                await _mainWindowViewModel.DeckComparisonViewModel.ComparisonCheckAsync();
             };
 
             window.Owner = System.Windows.Application.Current.MainWindow;

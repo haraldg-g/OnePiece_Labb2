@@ -24,6 +24,7 @@ namespace OnePiece_Labb2.ViewModels
         public RelayCommand ExportDeckCommand { get; }
         public RelayCommand EditDeckCommand { get; }
         public RelayCommand SaveEditChangesCommand { get; }
+        public RelayCommand DeleteDeckCommand { get; }
         public bool IsEditing { get; set; }
         public ObservableCollection<Deck> Decks { get; set; } = new();
         public string DeckName { get; set; }
@@ -67,6 +68,21 @@ namespace OnePiece_Labb2.ViewModels
             ExportDeckCommand = new RelayCommand(ExportDeck, CanExportDeck);
             EditDeckCommand = new RelayCommand(EditDeck);
             SaveEditChangesCommand = new RelayCommand(SaveEditChanges);
+            DeleteDeckCommand = new RelayCommand(DeleteDeck);
+        }
+
+        private async void DeleteDeck(object? obj)
+        {
+            if (SelectedDeck == null)
+                return;
+
+            await using var context = new OnePieceContext();
+
+            context.Decks.Remove(SelectedDeck);
+            await context.SaveChangesAsync();
+
+            Decks.Remove(SelectedDeck);
+            SelectedDeck = null;
         }
 
         private async void SaveEditChanges(object? obj)

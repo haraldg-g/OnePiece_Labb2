@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OnePiece_Labb2.Command;
+using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.Model;
 using System;
 using System.Collections.Generic;
@@ -14,6 +16,8 @@ namespace OnePiece_Labb2.ViewModels
         private Collection? _selectedCollection;
         public ObservableCollection<Deck> Decks { get; set; } = new();
         public ObservableCollection<Collection> Collections { get; set; } = new();
+        public ObservableCollection<DeckComparison> DeckComparisons { get; set; } = new();
+        public DeckComparison? SelectedDeckComparison { get; set; }
 
         public Collection? SelectedCollection
         {
@@ -22,19 +26,33 @@ namespace OnePiece_Labb2.ViewModels
             {
                 if (SetProperty(ref _selectedCollection, value))
                 {
-                    UpdateComparisonAsync();
+                    _ = ComparisonCheckAsync();
                 }
             }
         }
 
+        public RelayCommand OpenDeckComparisonDetailsDialog { get; }
 
         public DeckComparisonViewModel(MainWindowViewModel? mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
 
             _ = LoadDataAsync();
-            ComparisonCheckAsync();
 
+            OpenDeckComparisonDetailsDialog = new RelayCommand(OpenDeckComparisonDetails);
+        }
+
+        private void OpenDeckComparisonDetails(object? obj)
+        {
+            if (obj is not DeckComparison comparison)
+                return;
+
+            SelectedDeckComparison = comparison;
+
+            var window = new DeckComparisonDetailsDialog(this);
+
+            window.Owner = System.Windows.Application.Current.MainWindow;
+            window.ShowDialog();
         }
 
         private async Task LoadDataAsync()
@@ -46,8 +64,10 @@ namespace OnePiece_Labb2.ViewModels
             var decks = await context.Decks.Include(d => d.DeckCards)
                                             .ThenInclude(dc => dc.CardVersion)
                                             .ThenInclude(cv => cv.Card)
+                                           .Include(d => d.LeaderCardVersion)
+                                            .ThenInclude(cv => cv.Card)
                                            .ToListAsync();
-
+            
             Collections.Clear();
 
             var collections = await context.Collections.ToListAsync();
@@ -61,9 +81,15 @@ namespace OnePiece_Labb2.ViewModels
             {
                 Collections.Add(collection);
             }
+
+            SelectedCollection = Collections.FirstOrDefault();
         }
-        private async void ComparisonCheckAsync()
+        public async Task ComparisonCheckAsync()
         {
+            if (SelectedCollection == null)
+                return;
+
+            DeckComparisons.Clear();
             await using var context = new OnePieceContext();
 
             var collectionCards = await context.CollectionCards.Include(cc => cc.CardVersion)
@@ -79,27 +105,54 @@ namespace OnePiece_Labb2.ViewModels
 
                 foreach (var card in deckCards)
                 {
-                    var collectionCard = collectionCards.FirstOrDefault(cc => cc.CardVersion.Card.CardNumber == card.CardVersion.Card.CardNumber);
+                    var quantityOwned = collectionCards.Where(cc => cc.CardVersion.Card.CardNumber == card.CardVersion.Card.CardNumber).Sum(cc => cc.Quantity);
+                    var deckQuantity = card.Quantity;
 
-                    if (collectionCard != null)
+                    deckComparison.OwnedCards += Math.Min(quantityOwned, deckQuantity);
+
+                    var cardComparison = new CardComparison
                     {
-                        int owned = collectionCard.Quantity;
-                        deckComparison.OwnedCards += owned;
+                        CardVersion = card.CardVersion,
+                        OwnedQuantity = Math.Min(quantityOwned, deckQuantity),
+                        RequiredQuantity = deckQuantity
+                    };
+
+                    if (cardComparison.MissingQuantity > 0)
+                    {
+                        deckComparison.MissingCards += cardComparison.MissingQuantity;
+                        deckComparison.CardComparisons.Add(cardComparison);
                     }
-                    
-                    int notOwned = card.Quantity;
-                    deckComparison.MissingCards += notOwned;
                 }
+
+                if (deck.LeaderCardVersion != null)
+                {
+                    var leaderQuantityOwned = collectionCards
+                        .Where(cc => cc.CardVersion.Card.CardNumber == deck.LeaderCardVersion.Card.CardNumber)
+                        .Sum(cc => cc.Quantity);
+
+                    if (leaderQuantityOwned >= 1)
+                    {
+                        deckComparison.OwnedCards += 1;
+                    }
+                    else
+                    {
+                        deckComparison.MissingCards += 1;
+                       
+                        var leaderComparison = new CardComparison
+                        {
+                            CardVersion = deck.LeaderCardVersion,
+                            OwnedQuantity = 0,
+                            RequiredQuantity = 1
+                        };
+
+                        deckComparison.CardComparisons.Add(leaderComparison);
+                    }
+                }
+
+                deckComparison.Deck = deck;
+                DeckComparisons.Add(deckComparison);
+
             }
-
-        }
-
-
-        private async void UpdateComparisonAsync()
-        {
-            await using var context = new OnePieceContext();
-
-
         }
     }
 }

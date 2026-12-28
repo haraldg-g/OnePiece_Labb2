@@ -50,15 +50,24 @@
                 <Button Content="Export"
                         Command="{Binding ExportDeckCommand}"
                         Padding="15,8"
-                        Background="#F97316"
+                        Background="DarkOliveGreen"
                         Foreground="#111827"
                         BorderThickness="0"
                         FontWeight="SemiBold"/>
                 
+                <Button Content="Delete Deck"
+                        Command="{Binding DeleteDeckCommand}"
+                        Padding="15,8"
+                        Background="DarkRed"
+                        Foreground="#111827"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Margin="8,0,0,0"/>
+                
                 <Button Content="Back To Decklists"
                         Command="{Binding BackToDecksCommand}"
                         Padding="15,8"
-                        Background="DarkRed"
+                        Background="#F97316"
                         Foreground="#111827"
                         BorderThickness="0"
                         FontWeight="SemiBold"

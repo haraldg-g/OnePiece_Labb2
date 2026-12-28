@@ -129,6 +129,7 @@ namespace OnePiece_Labb2.Model
                 entity.HasOne(d => d.LeaderCardVersion).WithMany(p => p.LeaderDecks)
                     .HasForeignKey(d => d.LeaderCardVersionID);
                 entity.Property(d => d.Description).HasMaxLength(250);
+                
             });
 
             modelBuilder.Entity<DeckCard>(entity =>
@@ -138,7 +139,8 @@ namespace OnePiece_Labb2.Model
 
                 entity.HasKey(e => new { e.DeckID, e.CardVersionID });
                 entity.HasOne(d => d.Deck).WithMany(p => p.DeckCards)
-                    .HasForeignKey(d => d.DeckID);
+                    .HasForeignKey(d => d.DeckID)
+                    .OnDelete(DeleteBehavior.Cascade);
                 entity.HasOne(d => d.CardVersion).WithMany(p => p.DeckCards)
                     .HasForeignKey(d => d.CardVersionID);
 

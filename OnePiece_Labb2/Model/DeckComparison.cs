@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace OnePiece_Labb2.Model
@@ -14,8 +16,14 @@ namespace OnePiece_Labb2.Model
 
         public int MissingCards { get; set; }
 
-        public int TotalCards => 51;
+        [NotMapped]
+        public int TotalCards => Deck.TotalCards;
 
-        public double CompletionPercentage => (double)OwnedCards / TotalCards * 100;
+        [NotMapped]
+        public string CardProgress => $"{OwnedCards}/{TotalCards}";
+
+        public double CompletionPercentage => TotalCards > 0 ? (double)OwnedCards / TotalCards * 100 : 0;
+
+        public ObservableCollection<CardComparison> CardComparisons { get; set; } = new();
     }
 }
