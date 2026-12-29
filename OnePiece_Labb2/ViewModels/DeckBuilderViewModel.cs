@@ -2,11 +2,7 @@
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.Model;
-using OnePiece_Labb2.ViewModels;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 using System.Windows;
 
 namespace OnePiece_Labb2.ViewModels
@@ -27,9 +23,8 @@ namespace OnePiece_Labb2.ViewModels
         public RelayCommand DeleteDeckCommand { get; }
         public bool IsEditing { get; set; }
         public ObservableCollection<Deck> Decks { get; set; } = new();
-        public string DeckName { get; set; }
-        public string DecklistText { get; set; }
-        public event Action? DeckCreated;
+        public string DeckName { get; set; } = string.Empty;
+        public string DecklistText { get; set; } = string.Empty;
 
         public Deck? SelectedDeck
         {
@@ -60,7 +55,7 @@ namespace OnePiece_Labb2.ViewModels
         {
             _mainWindowViewModel = mainWindowViewModel;
 
-            _ = LoadDecksAsync();
+            _ = InitializeAsync();
 
             OpenCreateDeckCommand = new RelayCommand(OpenCreateDeck);
             ImportDeckCommand = new RelayCommand(ImportDeck);
@@ -71,32 +66,58 @@ namespace OnePiece_Labb2.ViewModels
             DeleteDeckCommand = new RelayCommand(DeleteDeck);
         }
 
+        public async Task InitializeAsync()
+        {
+            try
+            {
+                await LoadDecksAsync();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to load deck data.");
+            }
+        }
         private async void DeleteDeck(object? obj)
         {
-            if (SelectedDeck == null)
-                return;
+            try
+            {
+                if (SelectedDeck == null)
+                    return;
 
-            await using var context = new OnePieceContext();
+                await using var context = new OnePieceContext();
 
-            context.Decks.Remove(SelectedDeck);
-            await context.SaveChangesAsync();
+                context.Decks.Remove(SelectedDeck);
+                await context.SaveChangesAsync();
 
-            Decks.Remove(SelectedDeck);
-            SelectedDeck = null;
+                Decks.Remove(SelectedDeck);
+                SelectedDeck = null;
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to delete deck.");
+            }
+
         }
 
         private async void SaveEditChanges(object? obj)
         {
-            await using var context = new OnePieceContext();
+            try
+            {
+                await using var context = new OnePieceContext();
 
-            DecklistText = EditDecklistText;
+                DecklistText = EditDecklistText;
 
-            var cards = ParseDecklist();
+                var cards = ParseDecklist();
 
-            if (!await ValidateDecklist(cards, context))
-                return;
+                if (!await ValidateDecklist(cards, context))
+                    return;
 
-            await UpdateDeckAsync(cards, context);
+                await UpdateDeckAsync(cards, context);
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to update deck.");
+            }
         }
 
         private void EditDeck(object? obj)
@@ -120,25 +141,40 @@ namespace OnePiece_Labb2.ViewModels
 
         private void ExportDeck(object? obj)
         {
+            try
+            {
+                if (SelectedDeck == null)
+                    return;
 
-           var exportText = CreateDecklistText(SelectedDeck);
+                var exportText = CreateDecklistText(SelectedDeck);
 
-            Clipboard.SetText(exportText);
-            MessageBox.Show("Decklist copied to clipboard!");
-
+                Clipboard.SetText(exportText);
+                MessageBox.Show("Decklist copied to clipboard!");
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to export deck.");
+            }
         }
-
 
         private async void ImportDeck(object? obj)
         {
-            await using var context = new OnePieceContext();
+            try
+            {
+                await using var context = new OnePieceContext();
 
-            var cards = ParseDecklist();
+                var cards = ParseDecklist();
 
-            if (!await ValidateDecklist(cards, context))
-                return;
+                if (!await ValidateDecklist(cards, context))
+                    return;
 
-            await SaveDeckAsync(cards, context);
+                await SaveDeckAsync(cards, context);
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to import deck.");
+            }
+
         }
         private void OpenCreateDeck(object? obj)
         {
@@ -163,7 +199,7 @@ namespace OnePiece_Labb2.ViewModels
             var decks = await context.Decks.Include(d => d.DeckCards)
                                                 .ThenInclude(dc => dc.CardVersion)
                                                 .ThenInclude(cv => cv.Card)
-                                            .Include(d => d.LeaderCardVersion).ThenInclude(cv => cv.Card).ThenInclude(c => c.CardColors).ThenInclude(cc => cc.Color)
+                                            .Include(d => d.LeaderCardVersion).ThenInclude(cv => cv!.Card).ThenInclude(c => c.CardColors).ThenInclude(cc => cc.Color)
                                                 .ToListAsync();
 
 
@@ -305,7 +341,7 @@ namespace OnePiece_Labb2.ViewModels
                 DeckCard deckCard = new()
                 {
                     Quantity = quantity,
-                    CardVersion = cardVersion,
+                    CardVersion = cardVersion!,
                     Deck = deck
                 };
 
@@ -350,7 +386,7 @@ namespace OnePiece_Labb2.ViewModels
                 DeckCard deckCard = new()
                 {
                     Quantity = quantity,
-                    CardVersion = cardVersion,
+                    CardVersion = cardVersion!,
                     Deck = deck
                 };
 
@@ -360,7 +396,8 @@ namespace OnePiece_Labb2.ViewModels
             await context.SaveChangesAsync();
             MessageBox.Show("Deck updated successfully!", "Update result", MessageBoxButton.OK, MessageBoxImage.Information);
             int index = Decks.IndexOf(SelectedDeck);
-            Decks[index] = deck;
+            if (index >= 0)
+                Decks[index] = deck;
             SelectedDeck = deck;
         }
 

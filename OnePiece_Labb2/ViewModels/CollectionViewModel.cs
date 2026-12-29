@@ -2,10 +2,7 @@
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.Model;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -15,7 +12,7 @@ namespace OnePiece_Labb2.ViewModels
         public RelayCommand OpenCreateCollectionCommand { get; }
         public RelayCommand OpenCardInfoCollectionCommand { get; }
 
-        private readonly MainWindowViewModel? _mainWindowViewModel;
+        private readonly MainWindowViewModel _mainWindowViewModel;
 
         public ObservableCollection<CollectionCard> CollectionCards { get; set; } = new();
         public ObservableCollection<Collection> Collections { get; set; } = new();
@@ -26,7 +23,7 @@ namespace OnePiece_Labb2.ViewModels
             set => SetProperty(ref _selectedCard, value);
         }
 
-        public CollectionViewModel(MainWindowViewModel? mainWindowViewModel)
+        public CollectionViewModel(MainWindowViewModel mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
 
@@ -36,25 +33,37 @@ namespace OnePiece_Labb2.ViewModels
 
         private async void OpenCardInfoCollection(object? obj)
         {
-            if (obj is not CollectionCard selectedCard)
-                return;
-
-            SelectedCard = selectedCard;
-            var collection = SelectedCard.Collection;
-
-            var viewModel = new CardInfoViewModel(_mainWindowViewModel, SelectedCard, collection);
-            var window = new CardInfoDialog(viewModel);
-
-            viewModel.IsCollectionView = true;
-
-            viewModel.CollectionUpdated += async () =>
+            try
             {
-                await LoadCollectionCardsAsync();
-                await _mainWindowViewModel.DeckComparisonViewModel.ComparisonCheckAsync();
-            };
+                if (obj is not CollectionCard selectedCard)
+                    return;
 
-            window.Owner = System.Windows.Application.Current.MainWindow;
-            window.ShowDialog();
+                SelectedCard = selectedCard;
+                var collection = SelectedCard.Collection;
+
+                var viewModel = new CardInfoViewModel(_mainWindowViewModel, SelectedCard, collection);
+                var window = new CardInfoDialog(viewModel);
+
+                viewModel.IsCollectionView = true;
+
+                try
+                {
+                    await LoadCollectionCardsAsync();
+                    await _mainWindowViewModel.DeckComparisonViewModel.ComparisonCheckAsync();
+                }
+                catch (Exception ex)
+                {
+                    HandleError(ex, "Failed to update collection.");
+                }
+
+                window.Owner = System.Windows.Application.Current.MainWindow;
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to open card information.");
+            }
+
         }
 
         private async void OpenCreateCollectionButton(object? obj)
@@ -72,17 +81,23 @@ namespace OnePiece_Labb2.ViewModels
 
         public async Task OpenCreateCollection()
         {
-            var viewModel = new CreateCollectionViewModel(Collections);
-            var window = new CreateCollectionDialog(viewModel);
-
-            window.Owner = System.Windows.Application.Current.MainWindow;
-            bool? result = window.ShowDialog();
-
-            if (result == true && viewModel.CreatedCollection != null)
+            try
             {
-                await OpenCollectionAsync(viewModel.CreatedCollection);
-            }
+                var viewModel = new CreateCollectionViewModel(Collections);
+                var window = new CreateCollectionDialog(viewModel);
 
+                window.Owner = System.Windows.Application.Current.MainWindow;
+                bool? result = window.ShowDialog();
+
+                if (result == true && viewModel.CreatedCollection != null)
+                {
+                    await OpenCollectionAsync(viewModel.CreatedCollection);
+                }
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to open create collection.");
+            }
         }
 
         public async Task LoadCollectionCardsAsync()

@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Windows;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -24,6 +26,13 @@ namespace OnePiece_Labb2.ViewModels
             RaisePropertyChanged(propertyName);
 
             return true;
+        }
+
+        protected void HandleError(Exception ex, string message)
+        {
+            Debug.WriteLine(ex.ToString());
+
+            MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

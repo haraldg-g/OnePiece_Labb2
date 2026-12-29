@@ -1,28 +1,23 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
-using OnePiece_Labb2.DTOs;
 using OnePiece_Labb2.Model;
 using OnePiece_Labb2.Model.Filters;
-using OnePiece_Labb2.Services;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Text;
 
 namespace OnePiece_Labb2.ViewModels 
 {
     internal class CardLibraryViewModel : ViewModelBase
     {
-        private readonly MainWindowViewModel? _mainWindowViewModel;
+        private readonly MainWindowViewModel _mainWindowViewModel;
         private string _searchText = string.Empty;
         private bool _isInitialized;
         private int _resultCount;
         private CardLibraryItemViewModel? _selectedCard;
         private ColorFilter? _selectedColorFilter;
         private ExpansionFilter? _selectedExpansionFilter;
-        private CategoryFilter _selectedCategoryFilter;
+        private CategoryFilter? _selectedCategoryFilter;
         private Language? _selectedLanguage;
 
         public int ResultCount
@@ -58,7 +53,7 @@ namespace OnePiece_Labb2.ViewModels
                 }
             }
         }
-        public CategoryFilter SelectedCategoryFilter
+        public CategoryFilter? SelectedCategoryFilter
         {
             get => _selectedCategoryFilter;
             set
@@ -100,7 +95,7 @@ namespace OnePiece_Labb2.ViewModels
         public RelayCommand OpenCardInfoCommand { get; }
         public RelayCommand SearchTextCommand { get; }
 
-        public CardLibraryViewModel(MainWindowViewModel? mainWindowViewModel)
+        public CardLibraryViewModel(MainWindowViewModel mainWindowViewModel)
         {
             _mainWindowViewModel = mainWindowViewModel;
 
@@ -117,51 +112,51 @@ namespace OnePiece_Labb2.ViewModels
 
         public async void InitializeAsync()
         {
-            var sw = Stopwatch.StartNew();
+            try
+            {
+                await LoadLanguagesAsync();
+                await LoadColorsAsync();
+                await LoadExpansionsAsync();
+                await LoadCategoriesAsync();
 
-            await LoadLanguagesAsync();
-            Debug.WriteLine($"Languages: {sw.ElapsedMilliseconds} ms");
+                SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
 
-            sw.Restart();
-            await LoadColorsAsync();
-            Debug.WriteLine($"Colors: {sw.ElapsedMilliseconds} ms");
+                if (SelectedLanguage != null)
+                    await LoadCardsAsync(SelectedLanguage);
 
-            sw.Restart();
-            await LoadExpansionsAsync();
-            Debug.WriteLine($"Expansions: {sw.ElapsedMilliseconds} ms");
+                FilterCards();
 
-            sw.Restart();
-            await LoadCategoriesAsync();
-            Debug.WriteLine($"Categories: {sw.ElapsedMilliseconds} ms");
-
-            sw.Restart();
-            SelectedLanguage = Languages.FirstOrDefault(l => l.LanguageName == "English");
-
-            await LoadCardsAsync(SelectedLanguage!);
-            Debug.WriteLine($"Cards: {sw.ElapsedMilliseconds} ms");
-
-            sw.Restart();
-            FilterCards();
-            Debug.WriteLine($"Filter: {sw.ElapsedMilliseconds} ms");
-
-            _isInitialized = true;
-
+                _isInitialized = true;
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to initialize card library.");
+            }
         }
 
         private async void OpenCardInfo(object? obj)
         {
-            await _mainWindowViewModel.CollectionViewModel.LoadCollectionsAsync();
+            try
+            {
+                await _mainWindowViewModel.CollectionViewModel.LoadCollectionsAsync();
 
-            if (obj is not CardLibraryItemViewModel selectedCard)
-                return;
+                if (obj is not CardLibraryItemViewModel selectedCard)
+                    return;
 
-            SelectedCard = selectedCard;
+                SelectedCard = selectedCard;
 
-            var viewModel = new CardInfoViewModel(_mainWindowViewModel,  SelectedCard, _mainWindowViewModel.CollectionViewModel.Collections);
-            var window = new CardInfoDialog(viewModel);
+                var viewModel = new CardInfoViewModel(_mainWindowViewModel, SelectedCard, _mainWindowViewModel.CollectionViewModel.Collections);
+                var window = new CardInfoDialog(viewModel);
 
-            window.Owner = System.Windows.Application.Current.MainWindow;
-            window.ShowDialog();
+                window.Owner = System.Windows.Application.Current.MainWindow;
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+
+                HandleError(ex, "Failed to open card information.");
+            }
+            
 
         }
 
@@ -328,11 +323,18 @@ namespace OnePiece_Labb2.ViewModels
               
         private async void ChangeLanguage()
         {
-            if (SelectedLanguage == null)
-                return;
+            try
+            {
+                if (SelectedLanguage == null)
+                    return;
 
-            await LoadCardsAsync(SelectedLanguage);
-            FilterCards();
+                await LoadCardsAsync(SelectedLanguage);
+                FilterCards();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to load cards for the selected language.");
+            }
         }
     }
 }  

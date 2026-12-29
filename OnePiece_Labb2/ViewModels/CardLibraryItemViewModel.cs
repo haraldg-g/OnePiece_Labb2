@@ -9,20 +9,19 @@ namespace OnePiece_Labb2.ViewModels
 {
     internal class CardLibraryItemViewModel : ViewModelBase
     {
-        private string _localImagePath;
+        private string? _localImagePath;
 
-        public string ExternalID { get; set; }
-        public string CardNumber { get; set; }
-        public string Name { get; set; }
-        public string PictureURL { get; set; }
-        public string Variant { get; set; }
-        public Expansion Expansion { get; set; }
-        public string Category { get; set; }
+        public string ExternalID { get; set; } = string.Empty;
+        public string CardNumber { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string PictureURL { get; set; } = string.Empty;
+        public string Variant { get; set; } = string.Empty;
+        public required Expansion Expansion { get; set; }
+        public string Category { get; set; } = string.Empty;
         public int? Cost { get; set; }
-        public CardVersion CardVersion { get; set; }
-        public CardColor CardColor { get; set; }
+        public required CardVersion CardVersion { get; set; }
 
-        public string LocalImagePath
+        public string? LocalImagePath
         {
             get => _localImagePath;
             set => SetProperty(ref _localImagePath, value);

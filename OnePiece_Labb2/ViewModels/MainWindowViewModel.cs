@@ -1,7 +1,6 @@
-﻿using OnePiece_Labb2.Command;
+﻿using Microsoft.EntityFrameworkCore;
+using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Model;
-using System.ComponentModel.Design;
-using System.Runtime.InteropServices;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -10,10 +9,10 @@ namespace OnePiece_Labb2.ViewModels
         private object? _currentView;
         private Collection? _selectedCollection;
 
-        public CardLibraryViewModel? CardLibraryViewModel { get; }
-        public CollectionViewModel? CollectionViewModel { get; }
-        public DeckBuilderViewModel? DeckBuilderViewModel { get; }
-        public DeckComparisonViewModel? DeckComparisonViewModel { get; }
+        public CardLibraryViewModel CardLibraryViewModel { get; }
+        public CollectionViewModel CollectionViewModel { get; }
+        public DeckBuilderViewModel DeckBuilderViewModel { get; }
+        public DeckComparisonViewModel DeckComparisonViewModel { get; }
         public RelayCommand ShowCardLibraryCommand { get; }
         public RelayCommand ShowCollectionCommand { get; }
         public RelayCommand ShowDeckBuilderCommand { get; }
@@ -66,22 +65,25 @@ namespace OnePiece_Labb2.ViewModels
 
         private async void ShowCollection(object? obj)
         {
-            await using var context = new OnePieceContext();
-
-            SelectedCollection = context.Collections.FirstOrDefault();
-
-            if (CollectionViewModel == null)
-                return;
-
-            if (SelectedCollection == null )
+            try
             {
-                await CollectionViewModel.OpenCreateCollection();
+                await using var context = new OnePieceContext();
+
+                SelectedCollection = await context.Collections.FirstOrDefaultAsync();
+
+                if (SelectedCollection == null)
+                {
+                    await CollectionViewModel.OpenCreateCollection();
+                }
+                else
+                {
+                    await CollectionViewModel.OpenCollectionAsync(SelectedCollection);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                await CollectionViewModel.OpenCollectionAsync(SelectedCollection);
+                HandleError(ex, "Failed to open collection.");
             }
         }
-
     }
 }

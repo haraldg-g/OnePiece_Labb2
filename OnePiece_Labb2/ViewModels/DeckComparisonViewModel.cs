@@ -2,11 +2,7 @@
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.Model;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Net.Mime;
-using System.Text;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -38,9 +34,21 @@ namespace OnePiece_Labb2.ViewModels
         {
             _mainWindowViewModel = mainWindowViewModel;
 
-            _ = LoadDataAsync();
+            _ = InitializeAsync();
 
             OpenDeckComparisonDetailsDialog = new RelayCommand(OpenDeckComparisonDetails);
+        }
+
+        public async Task InitializeAsync()
+        {
+            try
+            {
+                await LoadDataAsync();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to load deck comparison data.");
+            }
         }
 
         private void OpenDeckComparisonDetails(object? obj)
@@ -66,7 +74,7 @@ namespace OnePiece_Labb2.ViewModels
                                             .ThenInclude(dc => dc.CardVersion)
                                             .ThenInclude(cv => cv.Card)
                                            .Include(d => d.LeaderCardVersion)
-                                            .ThenInclude(cv => cv.Card)
+                                            .ThenInclude(cv => cv!.Card)
                                            .ToListAsync();
             
             Collections.Clear();
@@ -87,74 +95,82 @@ namespace OnePiece_Labb2.ViewModels
         }
         public async Task ComparisonCheckAsync()
         {
-            if (SelectedCollection == null)
-                return;
-
-            DeckComparisons.Clear();
-            await using var context = new OnePieceContext();
-
-            var collectionCards = await context.CollectionCards.Include(cc => cc.CardVersion)
-                                                                .ThenInclude(cv => cv.Card)
-                                                               .Where(cc => cc.CollectionID == SelectedCollection.CollectionID).ToListAsync();
-
-            
-
-            foreach (Deck deck in Decks)
+            try
             {
-                DeckComparison deckComparison = new();
-                var deckCards = deck.DeckCards;
+                if (SelectedCollection == null)
+                    return;
 
-                foreach (var card in deckCards)
+                DeckComparisons.Clear();
+
+                await using var context = new OnePieceContext();
+
+                var collectionCards = await context.CollectionCards.Include(cc => cc.CardVersion)
+                                                                    .ThenInclude(cv => cv.Card)
+                                                                   .Where(cc => cc.CollectionID == SelectedCollection.CollectionID).ToListAsync();
+
+
+
+                foreach (Deck deck in Decks)
                 {
-                    var quantityOwned = collectionCards.Where(cc => cc.CardVersion.Card.CardNumber == card.CardVersion.Card.CardNumber).Sum(cc => cc.Quantity);
-                    var deckQuantity = card.Quantity;
+                    DeckComparison deckComparison = new();
+                    var deckCards = deck.DeckCards;
 
-                    deckComparison.OwnedCards += Math.Min(quantityOwned, deckQuantity);
-
-                    var cardComparison = new CardComparison
+                    foreach (var card in deckCards)
                     {
-                        CardVersion = card.CardVersion,
-                        OwnedQuantity = Math.Min(quantityOwned, deckQuantity),
-                        RequiredQuantity = deckQuantity
-                    };
+                        var quantityOwned = collectionCards.Where(cc => cc.CardVersion.Card.CardNumber == card.CardVersion.Card.CardNumber).Sum(cc => cc.Quantity);
+                        var deckQuantity = card.Quantity;
 
-                    if (cardComparison.MissingQuantity > 0)
-                    {
-                        deckComparison.MissingCards += cardComparison.MissingQuantity;
-                        deckComparison.CardComparisons.Add(cardComparison);
-                    }
-                }
+                        deckComparison.OwnedCards += Math.Min(quantityOwned, deckQuantity);
 
-                if (deck.LeaderCardVersion != null)
-                {
-                    var leaderQuantityOwned = collectionCards
-                        .Where(cc => cc.CardVersion.Card.CardNumber == deck.LeaderCardVersion.Card.CardNumber)
-                        .Sum(cc => cc.Quantity);
-
-                    if (leaderQuantityOwned >= 1)
-                    {
-                        deckComparison.OwnedCards += 1;
-                    }
-                    else
-                    {
-                        deckComparison.MissingCards += 1;
-                       
-                        var leaderComparison = new CardComparison
+                        var cardComparison = new CardComparison
                         {
-                            CardVersion = deck.LeaderCardVersion,
-                            OwnedQuantity = 0,
-                            RequiredQuantity = 1
+                            CardVersion = card.CardVersion,
+                            OwnedQuantity = Math.Min(quantityOwned, deckQuantity),
+                            RequiredQuantity = deckQuantity
                         };
 
-                        deckComparison.CardComparisons.Add(leaderComparison);
+                        if (cardComparison.MissingQuantity > 0)
+                        {
+                            deckComparison.MissingCards += cardComparison.MissingQuantity;
+                            deckComparison.CardComparisons.Add(cardComparison);
+                        }
                     }
+
+                    if (deck.LeaderCardVersion != null)
+                    {
+                        var leaderQuantityOwned = collectionCards
+                            .Where(cc => cc.CardVersion.Card.CardNumber == deck.LeaderCardVersion.Card.CardNumber)
+                            .Sum(cc => cc.Quantity);
+
+                        if (leaderQuantityOwned >= 1)
+                        {
+                            deckComparison.OwnedCards += 1;
+                        }
+                        else
+                        {
+                            deckComparison.MissingCards += 1;
+
+                            var leaderComparison = new CardComparison
+                            {
+                                CardVersion = deck.LeaderCardVersion,
+                                OwnedQuantity = 0,
+                                RequiredQuantity = 1
+                            };
+
+                            deckComparison.CardComparisons.Add(leaderComparison);
+                        }
+                    }
+
+                    deckComparison.Deck = deck;
+                    DeckComparisons.Add(deckComparison);
                 }
-
-                deckComparison.Deck = deck;
-                DeckComparisons.Add(deckComparison);
                 RaisePropertyChanged(nameof(BestDeckSummary));
-
             }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to compare decks with collection.");
+            }
+
         }
     }
 }

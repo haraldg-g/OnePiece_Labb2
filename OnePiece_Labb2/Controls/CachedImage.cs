@@ -43,9 +43,12 @@ namespace OnePiece_Labb2.Controls
 
                     image.Source = new BitmapImage(new Uri(localPath));
                 }
-                catch (Exception ex)
+                    catch (Exception ex)
                 {
                     Debug.WriteLine($"Could not load card image: {ex.Message}");
+
+                    image.Source = new BitmapImage(
+                        new Uri("pack://application:,,,/Images/placeholder.png"));
                 }
             }
         }

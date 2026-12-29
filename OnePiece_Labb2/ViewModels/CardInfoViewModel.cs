@@ -1,10 +1,7 @@
 ﻿using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Model;
 using Microsoft.EntityFrameworkCore;
-using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 using System.Windows;
 
 namespace OnePiece_Labb2.ViewModels
@@ -17,14 +14,14 @@ namespace OnePiece_Labb2.ViewModels
         public bool IsCollectionView { get; set; }
         private int _quantity = 1;
         private int _currentQuantity;
-        public ObservableCollection<Collection> Collections { get; }
+        public ObservableCollection<Collection>? Collections { get; }
         public CardLibraryItemViewModel SelectedCard { get; }
-        public RelayCommand IncreaseQuantityCommand { get; set; }
-        public RelayCommand DecreaseQuantityCommand { get; set; }
-        public RelayCommand AddToCollectionCommand { get; }
-        public RelayCommand RemoveAmountCommand { get; }
-        public RelayCommand AddAmountCommand { get; }
-        public RelayCommand RemoveFromCollectionCommand { get; }
+        public RelayCommand? IncreaseQuantityCommand { get; set; }
+        public RelayCommand? DecreaseQuantityCommand { get; set; }
+        public RelayCommand? AddToCollectionCommand { get; }
+        public RelayCommand? RemoveAmountCommand { get; }
+        public RelayCommand? AddAmountCommand { get; }
+        public RelayCommand? RemoveFromCollectionCommand { get; }
 
         public Visibility AddButtonVisibility =>
     IsCollectionView ? Visibility.Collapsed : Visibility.Visible;
@@ -45,15 +42,17 @@ namespace OnePiece_Labb2.ViewModels
                 if (SetProperty(ref _selectedCollection, value))
                 {
                     AddToCollectionCommand?.RaiseCanExecuteChanged();
-                }
-                    
+                } 
             }
         }
-
         public int Quantity
         {
             get => _quantity;
-            set => SetProperty(ref _quantity, value);
+            set
+            {
+                if (SetProperty(ref _quantity, value))
+                    AddToCollectionCommand?.RaiseCanExecuteChanged();
+            }
         }
 
         public int CurrentQuantity
@@ -85,7 +84,8 @@ namespace OnePiece_Labb2.ViewModels
                 PictureURL = selectedCard.CardVersion.PictureURL,
                 Category = selectedCard.CardVersion.Card.Category,
                 Cost = selectedCard.CardVersion.Card.Cost,
-                Variant = selectedCard.CardVersion.Variant
+                Variant = selectedCard.CardVersion.Variant,
+                Expansion = selectedCard.CardVersion.Card.Expansion
             };
 
             SelectedCollection = selectedCollection;
@@ -104,34 +104,41 @@ namespace OnePiece_Labb2.ViewModels
         {
             if (SelectedCollection == null)
                 return;
-
-            await using var context = new OnePieceContext();
-
-            var existingCard = await context.CollectionCards.FirstOrDefaultAsync(cc =>
-        cc.CollectionID == SelectedCollection.CollectionID &&
-        cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
-
-
-            if (existingCard == null)
+            try
             {
-                CollectionCard collectionCard = new()
+                await using var context = new OnePieceContext();
+
+                var existingCard = await context.CollectionCards.FirstOrDefaultAsync(cc =>
+                                                                            cc.CollectionID == SelectedCollection.CollectionID &&
+                                                                            cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
+
+
+                if (existingCard == null)
                 {
-                    CollectionID = SelectedCollection.CollectionID,
-                    CardVersionID = SelectedCard.CardVersion.CardVersionID,
-                    Quantity = Quantity
-                };
+                    CollectionCard collectionCard = new()
+                    {
+                        CollectionID = SelectedCollection.CollectionID,
+                        CardVersionID = SelectedCard.CardVersion.CardVersionID,
+                        Quantity = Quantity
+                    };
 
-                context.CollectionCards.Add(collectionCard);
+                    context.CollectionCards.Add(collectionCard);
+                }
+                else
+                {
+                    existingCard.Quantity += Quantity;
+                }
+
+                await context.SaveChangesAsync();
+
+                CollectionUpdated?.Invoke();
             }
-            else
+            catch (Exception ex)
             {
-                existingCard.Quantity += Quantity;
+                HandleError(ex, "Failed to add card to collection.");
             }
-
-            await context.SaveChangesAsync();
-
-            CollectionUpdated?.Invoke();
         }
+
         private bool CanAddToCollection(object? arg)
         {
             return SelectedCollection != null && SelectedCard != null && Quantity > 0;
@@ -144,24 +151,30 @@ namespace OnePiece_Labb2.ViewModels
             if (SelectedCard == null)
                 return;
 
-            await using var context = new OnePieceContext();
-
-            var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
-
-            if (collectionCard == null)
-                return;
-
-            collectionCard.Quantity -= Quantity;
-
-            if (collectionCard.Quantity <= 0)
+            try
             {
-                context.CollectionCards.Remove(collectionCard);
+                await using var context = new OnePieceContext();
+
+                var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
+
+                if (collectionCard == null)
+                    return;
+
+                collectionCard.Quantity -= Quantity;
+
+                if (collectionCard.Quantity <= 0)
+                {
+                    context.CollectionCards.Remove(collectionCard);
+                }
+
+                await context.SaveChangesAsync();
+
+                CollectionUpdated?.Invoke();
             }
-
-            await context.SaveChangesAsync();
-
-            CollectionUpdated?.Invoke();
-
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to remove card to collection.");
+            }
         }
 
         private async void AddAmount(object? obj)
@@ -171,18 +184,25 @@ namespace OnePiece_Labb2.ViewModels
             if (SelectedCard == null)
                 return;
 
-            await using var context = new OnePieceContext();
+            try
+            {
+                await using var context = new OnePieceContext();
 
-            var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
+                var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
 
-            if (collectionCard == null)
-                return;
+                if (collectionCard == null)
+                    return;
 
-            collectionCard.Quantity += Quantity;
+                collectionCard.Quantity += Quantity;
 
-            await context.SaveChangesAsync();
+                await context.SaveChangesAsync();
 
-            CollectionUpdated?.Invoke();
+                CollectionUpdated?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to add card to collection.");
+            }
         }
 
         private async void RemoveFromCollection(object? obj)
@@ -192,23 +212,30 @@ namespace OnePiece_Labb2.ViewModels
             if (SelectedCard == null)
                 return;
 
-            var result = MessageBox.Show("Are you sure you want to remove this card from your collection?", "Confirm removal", MessageBoxButton.YesNo,MessageBoxImage.Warning);
+            try
+            {
+                var result = MessageBox.Show("Are you sure you want to remove this card from your collection?", "Confirm removal", MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
-            if (result != MessageBoxResult.Yes)
-                return;
+                if (result != MessageBoxResult.Yes)
+                    return;
 
-            await using var context = new OnePieceContext();
+                await using var context = new OnePieceContext();
 
-            var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
+                var collectionCard = await context.CollectionCards.FirstOrDefaultAsync(cc => cc.CollectionID == SelectedCollection.CollectionID && cc.CardVersionID == SelectedCard.CardVersion.CardVersionID);
 
-            if (collectionCard == null)
-                return;
+                if (collectionCard == null)
+                    return;
 
-            context.CollectionCards.Remove(collectionCard);
+                context.CollectionCards.Remove(collectionCard);
 
-            await context.SaveChangesAsync();
+                await context.SaveChangesAsync();
 
-            CollectionUpdated?.Invoke();
+                CollectionUpdated?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to remove card to collection.");
+            }
         }
 
         private void InitializeCommands()

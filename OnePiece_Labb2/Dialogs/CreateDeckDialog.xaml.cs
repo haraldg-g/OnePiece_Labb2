@@ -22,12 +22,6 @@ namespace OnePiece_Labb2.Dialogs
         {
             InitializeComponent();
             DataContext = viewModel;
-
-            viewModel.DeckCreated += OnDeckCreated;
-        }
-        private void OnDeckCreated()
-        {
-            DialogResult = true;
         }
     }
 }

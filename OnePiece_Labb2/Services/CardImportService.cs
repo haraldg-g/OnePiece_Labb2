@@ -2,6 +2,7 @@
 using OnePiece_Labb2.DTOs;
 using OnePiece_Labb2.Helpers;
 using OnePiece_Labb2.Model;
+using System.Net.Http;
 
 
 namespace OnePiece_Labb2.Services
@@ -34,132 +35,194 @@ namespace OnePiece_Labb2.Services
 
         public async Task ImportCardObservationsFromSiteAsync(string language)
         {
-            string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/card_observations/{language}.jsonl";
-            using var response = await _cardDataService.ImportCardDataAsync(url);
-            using var stream = await response.Content.ReadAsStreamAsync();
-
-            string languageName = language switch
+            try
             {
-                "en" => "English",
-                "jp" => "Japanese",
-                _ => throw new ArgumentException("Unsupported language")
-            };
+                string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/card_observations/{language}.jsonl";
+                using var response = await _cardDataService.ImportCardDataAsync(url);
+                using var stream = await response.Content.ReadAsStreamAsync();
 
-            await foreach (CardObservationImportDto cardObservationDto in _jsonLineReader.ReadAsync<CardObservationImportDto>(stream))
-            {
-                var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardObservationDto.CardExternalID);
-
-                if (result == null)
-                    continue;
-
-                var cardVersions = await _onePieceContext.CardVersions.Where(c => c.CardID == result.CardID &&
-                languageName == c.Language.LanguageName).ToListAsync();
-
-                if (cardVersions.Count == 0)
-                    continue;
-
-                foreach (CardVersion cv in cardVersions)
+                string languageName = language switch
                 {
-                    cv.Name = cardObservationDto.Name;
+                    "en" => "English",
+                    "jp" => "Japanese",
+                    _ => throw new ArgumentException("Unsupported language")
+                };
+
+                await foreach (CardObservationImportDto cardObservationDto in _jsonLineReader.ReadAsync<CardObservationImportDto>(stream))
+                {
+                    var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardObservationDto.CardExternalID);
+
+                    if (result == null)
+                        continue;
+
+                    var cardVersions = await _onePieceContext.CardVersions.Where(c => c.CardID == result.CardID &&
+                    languageName == c.Language.LanguageName).ToListAsync();
+
+                    if (cardVersions.Count == 0)
+                        continue;
+
+                    foreach (CardVersion cv in cardVersions)
+                    {
+                        cv.Name = cardObservationDto.Name;
+                    }
+
                 }
-
+                await _onePieceContext.SaveChangesAsync();
             }
-            await _onePieceContext.SaveChangesAsync();
-
+            catch (HttpRequestException ex)
+            {
+                throw new Exception("Failed to retrieve card data. Please check your internet connection.", ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new Exception("The import timed out and was cancelled.", ex);
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                throw new Exception("Failed to read card data. The data format may be invalid.", ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new Exception("Failed to save card data to the database.", ex);
+            }
         }
         public async Task ImportCardVersionsFromSiteAsync(string language)
         {
-            string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/printings/{language}.jsonl";
-            using var response = await _cardDataService.ImportCardDataAsync(url);
-            using var stream = await response.Content.ReadAsStreamAsync();
-
-            string languageName = language switch
+            try
             {
-                "en" => "English",
-                "jp" => "Japanese",
-                _ => throw new ArgumentException("Unsupported language")
-            };
+                string url = $"https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/printings/{language}.jsonl";
+                using var response = await _cardDataService.ImportCardDataAsync(url);
+                using var stream = await response.Content.ReadAsStreamAsync();
 
-            var languageEntity = await _onePieceContext.Languages.FirstOrDefaultAsync(l => l.LanguageName == languageName);
-
-            if (languageEntity == null)
-                return;
-
-            await foreach (CardversionDto cardVersionDto in _jsonLineReader.ReadAsync<CardversionDto>(stream))
-            {
-                var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardVersionDto.CardExternalID);
-
-                if (result == null)
-                    continue;
-
-                var cardVersionCheck = await _onePieceContext.CardVersions.FirstOrDefaultAsync(d => d.ExternalID == cardVersionDto.ExternalID);
-
-                if (cardVersionCheck == null)
+                string languageName = language switch
                 {
-                    cardVersionCheck = new CardVersion
+                    "en" => "English",
+                    "jp" => "Japanese",
+                    _ => throw new ArgumentException("Unsupported language")
+                };
+
+                var languageEntity = await _onePieceContext.Languages.FirstOrDefaultAsync(l => l.LanguageName == languageName);
+
+                if (languageEntity == null)
+                    throw new InvalidOperationException("Language not found in database.");
+
+                await foreach (CardversionDto cardVersionDto in _jsonLineReader.ReadAsync<CardversionDto>(stream))
+                {
+                    var result = await _onePieceContext.Cards.FirstOrDefaultAsync(e => e.ExternalID == cardVersionDto.CardExternalID);
+
+                    if (result == null)
+                        continue;
+
+                    var cardVersionCheck = await _onePieceContext.CardVersions.FirstOrDefaultAsync(d => d.ExternalID == cardVersionDto.ExternalID);
+
+                    if (cardVersionCheck == null)
                     {
-                        ExternalID = cardVersionDto.ExternalID
-                    };
+                        cardVersionCheck = new CardVersion
+                        {
+                            ExternalID = cardVersionDto.ExternalID
+                        };
 
-                    _onePieceContext.CardVersions.Add(cardVersionCheck);
+                        _onePieceContext.CardVersions.Add(cardVersionCheck);
+                    }
+
+                    cardVersionCheck.PictureURL = cardVersionDto.PictureUrl;
+                    cardVersionCheck.Variant = cardVersionDto.Variant;
+                    cardVersionCheck.Language = languageEntity;
+                    cardVersionCheck.Card = result;
+
                 }
-
-                cardVersionCheck.PictureURL = cardVersionDto.PictureUrl;
-                cardVersionCheck.Variant = cardVersionDto.Variant;
-                cardVersionCheck.Language = languageEntity;
-                cardVersionCheck.Card = result;
-
+                await _onePieceContext.SaveChangesAsync();
             }
-            await _onePieceContext.SaveChangesAsync();
+            catch (HttpRequestException ex)
+            {
+                throw new Exception("Failed to retrieve card data. Please check your internet connection.", ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new Exception("The import timed out and was cancelled.", ex);
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                throw new Exception("Failed to read card data. The data format may be invalid.", ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new Exception("Failed to save card data to the database.", ex);
+            }
         }
 
         public async Task ImportCardsAsync()
         {
-            
-            string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/cards.jsonl";
-            using var response = await _cardDataService.ImportCardDataAsync(url);
-            using var stream = await response.Content.ReadAsStreamAsync();
-
-            await foreach (CardImportDto cardDto in _jsonLineReader.ReadAsync<CardImportDto>(stream))
+            try
             {
+                string url = "https://raw.githubusercontent.com/hotavocado/koala-kollect-data/main/data/cards.jsonl";
 
-                if (string.IsNullOrWhiteSpace(cardDto.CardNumber))
-                    continue;
+                using var response = await _cardDataService.ImportCardDataAsync(url);
+                using var stream = await response.Content.ReadAsStreamAsync();
 
-                var result = _onePieceContext.Cards.Include(c => c.CardColors).FirstOrDefault(e => e.ExternalID == cardDto.ExternalID);
-                Expansion expansion = await GetOrCreateExpansionAsync(cardDto);
-                Card card = new();
-
-                if (result != null)
+                await foreach (CardImportDto cardDto in _jsonLineReader.ReadAsync<CardImportDto>(stream))
                 {
-                    _onePieceContext.Entry(result).CurrentValues.SetValues(cardDto);
-                    result.Expansion = expansion;
-                    card = result;
-                }
-                else
-                {    
-                    card = new Card
+                    if (string.IsNullOrWhiteSpace(cardDto.CardNumber))
+                        continue;
+
+                    var result = _onePieceContext.Cards
+                        .Include(c => c.CardColors)
+                        .FirstOrDefault(e => e.ExternalID == cardDto.ExternalID);
+
+                    Expansion expansion = await GetOrCreateExpansionAsync(cardDto);
+                    Card card = new();
+
+                    if (result != null)
                     {
-                        ExternalID = cardDto.ExternalID,
-                        CardNumber = cardDto.CardNumber,
-                        Cost = cardDto.Cost,
-                        Expansion = expansion
-                    };
+                        _onePieceContext.Entry(result).CurrentValues.SetValues(cardDto);
+                        result.Expansion = expansion;
+                        card = result;
+                    }
+                    else
+                    {
+                        card = new Card
+                        {
+                            ExternalID = cardDto.ExternalID,
+                            CardNumber = cardDto.CardNumber,
+                            Cost = cardDto.Cost,
+                            Expansion = expansion
+                        };
 
-                    _onePieceContext.Set<Card>().Add(card);
+                        _onePieceContext.Set<Card>().Add(card);
+                    }
+
+                    GetOrCreateColor(cardDto, card);
                 }
 
-                GetOrCreateColor(cardDto, card);
+                await _onePieceContext.SaveChangesAsync();
             }
-            await _onePieceContext.SaveChangesAsync();
+            catch (HttpRequestException ex)
+            {
+                throw new Exception("Failed to retrieve card data. Please check your internet connection.", ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new Exception("The import timed out and was cancelled.", ex);
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                throw new Exception("Failed to read card data. The data format may be invalid.", ex);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new Exception("Failed to save card data to the database.", ex);
+            }
         }
-        
+
 
         public string GetExpansionCode(CardImportDto cardDto)
         {
 
             string[] parts = cardDto.CardNumber.Split('-');
             string expansionCode = parts[0];
+
+            if (string.IsNullOrWhiteSpace(expansionCode))
+                throw new InvalidOperationException("Invalid expansion code.");
 
             return expansionCode;
         }
@@ -172,7 +235,7 @@ namespace OnePiece_Labb2.Services
 
             if (expansion != null)
                 return expansion;
-          
+
                 Expansion newExpansion = new()
                 {
                     ExpansionCode = expansionCode,
@@ -185,6 +248,9 @@ namespace OnePiece_Labb2.Services
 
         public void GetOrCreateColor(CardImportDto cardDto, Card card)
         {
+            if (cardDto.Colors == null)
+                throw new InvalidOperationException("Card colors are missing.");
+
             foreach (String colorName in cardDto.Colors)
             {
                 var color = _onePieceContext.Colors.FirstOrDefault(c => c.ColorName == colorName);
@@ -194,7 +260,7 @@ namespace OnePiece_Labb2.Services
 
                 var colorcheck = card.CardColors.Any(cc => cc.ColorID == color.ColorID);
 
-                if(!colorcheck)
+                if (!colorcheck)
                 {
                     CardColor cardColor = new()
                     {

@@ -19,16 +19,23 @@ namespace OnePiece_Labb2.Services
         }
         public async Task InitializeAsync()
         {
-            await _onePieceContext.Database.MigrateAsync();
-
-            await SeedLanguagesAsync();
-            await SeedColorsAsync();
-
-            bool cardsExist = await _onePieceContext.Cards.AnyAsync();
-
-            if (!cardsExist)
+            try
             {
-                await _cardImportService.ImportInitialDataAsync();
+                await _onePieceContext.Database.MigrateAsync();
+
+                await SeedLanguagesAsync();
+                await SeedColorsAsync();
+
+                bool cardsExist = await _onePieceContext.Cards.AnyAsync();
+
+                if (!cardsExist)
+                {
+                    await _cardImportService.ImportInitialDataAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to initialize the database. Please check your database connection and try again.", ex);
             }
         }
 

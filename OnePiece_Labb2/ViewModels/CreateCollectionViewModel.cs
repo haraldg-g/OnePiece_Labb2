@@ -1,10 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Model;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -32,36 +29,37 @@ namespace OnePiece_Labb2.ViewModels
 
         public CreateCollectionViewModel(ObservableCollection<Collection> collections)
         {
-
             CreateCollectionCommand = new RelayCommand(CreateCollection, CanCreateCollection);
             Collections = collections;
-
-
         }
 
         private async void CreateCollection(object? obj)
         {
-            await using var context = new OnePieceContext();
-
-            Collection collection = new()
+            try
             {
-                CollectionName = CollectionName
-            };
+                await using var context = new OnePieceContext();
 
-            context.Collections.Add(collection);
+                Collection collection = new()
+                {
+                    CollectionName = CollectionName
+                };
 
-            await context.SaveChangesAsync();
+                context.Collections.Add(collection);
 
-            CreatedCollection = collection;
-            CollectionCreated?.Invoke();
+                await context.SaveChangesAsync();
 
+                CreatedCollection = collection;
+                CollectionCreated?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to create collection.");
+            }
         }
 
         private bool CanCreateCollection(object? arg)
         {
             return !string.IsNullOrWhiteSpace(CollectionName) && CollectionName.Length <= 100;
         }
-
-        
     }
 }

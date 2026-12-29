@@ -3,6 +3,7 @@ using OnePiece_Labb2.Model;
 using OnePiece_Labb2.Services;
 using System.Configuration;
 using System.Data;
+using System.Diagnostics;
 using System.Windows;
 
 namespace OnePiece_Labb2
@@ -30,7 +31,18 @@ namespace OnePiece_Labb2
                 cardImportService,
                 context);
 
-            await databaseInitializationService.InitializeAsync();
+            try
+            {
+                await databaseInitializationService.InitializeAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.ToString());
+
+                MessageBox.Show(ex.Message,"Initialization Error",MessageBoxButton.OK,MessageBoxImage.Error);
+
+                Shutdown();
+            }
         }
     }
 
