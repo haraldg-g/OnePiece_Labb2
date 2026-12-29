@@ -18,6 +18,7 @@ namespace OnePiece_Labb2.ViewModels
         public ObservableCollection<Collection> Collections { get; set; } = new();
         public ObservableCollection<DeckComparison> DeckComparisons { get; set; } = new();
         public DeckComparison? SelectedDeckComparison { get; set; }
+        public string BestDeckSummary => DeckComparisons.OrderBy(d => d.MissingCards).FirstOrDefault() is DeckComparison best ? $"{best.DeckName} ({best.MissingCards} cards)" : "No decks available";
 
         public Collection? SelectedCollection
         {
@@ -151,6 +152,7 @@ namespace OnePiece_Labb2.ViewModels
 
                 deckComparison.Deck = deck;
                 DeckComparisons.Add(deckComparison);
+                RaisePropertyChanged(nameof(BestDeckSummary));
 
             }
         }

@@ -24,6 +24,7 @@ namespace OnePiece_Labb2.Model
 
         public double CompletionPercentage => TotalCards > 0 ? (double)OwnedCards / TotalCards * 100 : 0;
 
+
         public ObservableCollection<CardComparison> CardComparisons { get; set; } = new();
     }
 }

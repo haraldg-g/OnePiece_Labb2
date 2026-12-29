@@ -60,29 +60,46 @@
                 </Border>
             </Grid>
 
-            <!-- Section Header -->
-            <Grid Grid.Row="1" Margin="0,0,0,15">
-                <StackPanel>
-                    <TextBlock Text="Your Decks"
-                           FontSize="18"
-                           FontWeight="SemiBold"
-                           Foreground="#F9FAFB"/>
+        <!-- Section Header -->
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Click a deck to see what cards you're missing."
-                           FontSize="12"
-                           Foreground="#9CA3AF"
-                           Margin="0,4,0,0"/>
-                </StackPanel>
-            </Grid>
+            <StackPanel>
+                <TextBlock Text="Your Decks"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="#F9FAFB"/>
 
-            <!-- Deck List -->
+                <TextBlock Text="Click a deck to see what cards you're missing."
+                   FontSize="12"
+                   Foreground="#9CA3AF"
+                   Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <TextBlock Grid.Column="1"
+               Text="{Binding BestDeckSummary, StringFormat=Deck with least missing: {0}}"
+               Foreground="#D6A84F"
+               FontSize="14"
+               FontWeight="Bold"
+               VerticalAlignment="Center"
+               TextWrapping="Wrap"
+               Width="200"
+               TextAlignment="Left"/>
+        </Grid>
+
+        <!-- Deck List -->
             <ScrollViewer Grid.Row="2"
                       VerticalScrollBarVisibility="Auto">
 
-            <ItemsControl ItemsSource="{Binding DeckComparisons}">
+            <ItemsControl ItemsSource="{Binding DeckComparisons}"
+                          VerticalAlignment="Top">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="2"/>
+                        <UniformGrid Columns="2"
+                                     VerticalAlignment="Top"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
 
@@ -92,7 +109,8 @@
                                 CornerRadius="10"
                                 Padding="18"
                                 Margin="0,0,10,10"
-                                Cursor="Hand">
+                                Cursor="Hand"
+                                VerticalAlignment="Top">
 
                             <StackPanel>
 
