@@ -221,7 +221,22 @@ Selecting an existing deck opens its overview, displaying the leader, deck stati
   <img src="docs/images/deck-overview.png" width="500">
 </p>
 
-### 4. Deck Comparison
+### 4. Example Decklists
+
+The following example decklists are included in the repository and can be used to test the deck import and comparison features.
+
+- [Enel Deck](docs/examples/enel-deck.txt)
+- [Gecko Moria Deck](docs/examples/geckomoria-deck.txt)
+- [Monkey D. Luffy Deck](docs/examples/luffy-deck.txt)
+- [Rocks D. Xebec Deck](docs/examples/rocks-deck.txt)
+
+Download a decklist and import it through the Deck Builder.
+
+These examples can also be used to compare different decklists against your card collection.
+
+Note: To use the deck comparison feature, cards from the decklist must first be added to one of your collections.
+
+### 5. Deck Comparison
 
 The Deck Comparison feature allows users to compare their saved decklists against a selected collection.
 
@@ -234,7 +249,7 @@ The overview displays the completion progress of each deck, the number of missin
 Selecting **View details** opens a more detailed breakdown of the missing cards, including their required quantities and how many copies are already owned.
 
 <p align="center">
-  <img src="docs/images/deck-missing" width="500">
+  <img src="docs/images/deck-missing.png" width="500">
 </p>
 
 ## Known Limitations
