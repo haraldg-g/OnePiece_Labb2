@@ -179,7 +179,7 @@ The card database can also be updated manually using the **Update Card Database*
 
 Clicking a card opens its information view, where the user can select a collection and add the card with the desired quantity.
 
-![Card Information](docs/images/card-information.png)
+<img src="docs/images/card-information.png" width="600">
 
 ### 2. Collection Management
 
