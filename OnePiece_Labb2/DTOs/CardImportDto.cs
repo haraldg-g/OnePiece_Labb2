@@ -8,13 +8,13 @@ namespace OnePiece_Labb2.DTOs
     internal class CardImportDto
     {
         [JsonPropertyName("key")]
-        public string ExternalID { get; set; }
+        public string ExternalID { get; set; } = string.Empty;
 
         [JsonPropertyName("number")]
-        public string CardNumber { get; set; }
+        public string CardNumber { get; set; } = string.Empty;
 
         [JsonPropertyName("category")]
-        public string Category { get; set; }
+        public string Category { get; set; } = string.Empty;
 
         [JsonPropertyName("colors")]
         public List<string> Colors { get; set; } = new();

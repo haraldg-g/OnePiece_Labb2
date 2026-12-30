@@ -185,6 +185,7 @@ namespace OnePiece_Labb2.Services
                             ExternalID = cardDto.ExternalID,
                             CardNumber = cardDto.CardNumber,
                             Cost = cardDto.Cost,
+                            Category = cardDto.Category,
                             Expansion = expansion
                         };
 

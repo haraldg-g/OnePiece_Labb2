@@ -300,7 +300,10 @@ namespace OnePiece_Labb2.ViewModels
         {
             await using var context = new OnePieceContext();
 
-            var categories = await context.Cards.Select(c => c.Category).Distinct().ToListAsync();
+            var categories = await context.Cards
+    .Select(c => c.Category)
+    .Distinct()
+    .ToListAsync();
 
             CategoryFilters.Clear();
 

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics.Eventing.Reader;
-using System.Text;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 
 namespace OnePiece_Labb2.Command
 {
