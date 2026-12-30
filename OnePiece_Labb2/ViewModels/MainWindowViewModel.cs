@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Model;
+using OnePiece_Labb2.Services;
 
 namespace OnePiece_Labb2.ViewModels
 {
@@ -37,21 +38,21 @@ namespace OnePiece_Labb2.ViewModels
             
         }
 
-        public MainWindowViewModel()
+        public MainWindowViewModel(CardImportService cardImportService)
         {
 
-            CardLibraryViewModel = new CardLibraryViewModel(this);
+            CardLibraryViewModel = new CardLibraryViewModel(this, cardImportService);
             CollectionViewModel = new CollectionViewModel(this);
             DeckBuilderViewModel = new DeckBuilderViewModel(this);
             DeckComparisonViewModel = new DeckComparisonViewModel(this);
 
+            CardLibraryViewModel = new CardLibraryViewModel(this, cardImportService);
             CurrentView = CardLibraryViewModel;
 
             ShowCardLibraryCommand = new RelayCommand(_ => ChangeCurrentView(CardLibraryViewModel));
             ShowCollectionCommand = new RelayCommand(ShowCollection);
             ShowDeckBuilderCommand = new RelayCommand(_ => ChangeCurrentView(DeckBuilderViewModel));
             ShowDeckComparisonCommand = new RelayCommand(_ => ChangeCurrentView(DeckComparisonViewModel));
-            //ShowSettingsCommand = new RelayCommand(_ => ChangeCurrentView(SettingsViewModel));
         }
 
         

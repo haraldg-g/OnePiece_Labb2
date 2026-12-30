@@ -8,10 +8,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
              Background="#111827">
-    
-    <Grid Margin="25">
+
+    <Grid Margin="30">
+
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -19,57 +19,182 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <TextBlock Text="Deck Builder"
-               FontSize="24"
-               FontWeight="Bold"
-               Foreground="White"
-               Margin="0,0,0,25"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,28">
 
-        <!-- Create new deck -->
-        <Button Grid.Row="1"
-            Content="Create new Deck"
-            Command="{Binding OpenCreateDeckCommand}"
-            Height="65"
-            Background="#F97316"
-            Foreground="#111827"
-            FontWeight="Bold"
-            BorderThickness="0"
-            Cursor="Hand"/>
+            <TextBlock Text="Deck Builder"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="#F9FAFB"/>
 
-        <!-- Divider -->
-        <TextBlock Grid.Row="2"
-               Text="OR"
-               Foreground="#D6A84F"
-               FontWeight="SemiBold"
-               HorizontalAlignment="Center"
-               Margin="0,30,0,30"/>
+            <TextBlock Text="Create, import and manage your One Piece TCG decks."
+                       FontSize="13"
+                       Foreground="#9CA3AF"
+                       Margin="0,6,0,0"/>
 
-        <!-- Existing decks -->
-        <StackPanel Grid.Row="3"
-                Margin="20,0,0,0">
+        </StackPanel>
 
-            <TextBlock Text="Choose From Existing Decks:"
-                   Foreground="White"
-                   FontSize="15"
-                   FontWeight="SemiBold"
-                   Margin="0,0,0,20"/>
+        <!-- Create Deck -->
+        <Border Grid.Row="1"
+                Background="#1F2937"
+                BorderBrush="#374151"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="22"
+                Margin="0,0,0,30">
 
-            <ListBox ItemsSource="{Binding Decks}"
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+
+                    <TextBlock Text="Start building a new deck"
+                               Foreground="#F9FAFB"
+                               FontSize="17"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock Text="Create your own decklist and add cards to it."
+                               Foreground="#9CA3AF"
+                               FontSize="12"
+                               Margin="0,5,0,0"/>
+
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="+  Create New Deck"
+                        Command="{Binding OpenCreateDeckCommand}"
+                        Background="#D6A84F"
+                        Foreground="#111827"
+                        FontWeight="Bold"
+                        FontSize="13"
+                        Padding="20,12"
+                        BorderThickness="0"
+                        Cursor="Hand">
+
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+
+                </Button>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Existing Decks Header -->
+        <Grid Grid.Row="2" Margin="0,0,0,15">
+
+            <StackPanel>
+                <TextBlock Text="Your Decks"
+                           Foreground="#F9FAFB"
+                           FontSize="19"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock Text="Select a deck to continue editing."
+                           Foreground="#9CA3AF"
+                           FontSize="12"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+
+        </Grid>
+
+        <!-- Deck List -->
+        <ListBox Grid.Row="3"
+                 ItemsSource="{Binding Decks}"
                  SelectedItem="{Binding SelectedDeck}"
                  Background="Transparent"
                  BorderThickness="0"
-                 Foreground="#D6A84F">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,0,12,12"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="DeckBorder"
+                                        Background="#1F2937"
+                                        BorderBrush="#374151"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="18"
+                                        Width="230">
+
+                                    <ContentPresenter/>
+
+                                </Border>
+
+                                <ControlTemplate.Triggers>
+
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="DeckBorder"
+                                                Property="BorderBrush"
+                                                Value="#D6A84F"/>
+                                        <Setter TargetName="DeckBorder"
+                                                Property="Background"
+                                                Value="#273449"/>
+                                    </Trigger>
+
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="DeckBorder"
+                                                Property="BorderBrush"
+                                                Value="#D6A84F"/>
+                                        <Setter TargetName="DeckBorder"
+                                                Property="BorderThickness"
+                                                Value="2"/>
+                                    </Trigger>
+
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+
+                    <StackPanel>
+
                         <TextBlock Text="{Binding DeckName}"
-                   Padding="5"
-                   FontSize="14"/>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
+                                   Foreground="#F9FAFB"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"/>
 
-            </ListBox>
-        </StackPanel>
+                        <TextBlock Text="Open deck →"
+                                   Foreground="#D6A84F"
+                                   FontSize="12"
+                                   Margin="0,12,0,0"/>
+
+                    </StackPanel>
+
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+
+        </ListBox>
 
     </Grid>
+
 </UserControl>

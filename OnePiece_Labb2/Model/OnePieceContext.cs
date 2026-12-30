@@ -1,8 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Windows.Controls.Primitives;
+using Microsoft.Extensions.Configuration;
 
 namespace OnePiece_Labb2.Model
 {
@@ -35,17 +33,26 @@ namespace OnePiece_Labb2.Model
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            var connectionStringBuilder = new SqlConnectionStringBuilder()
+            if (!optionsBuilder.IsConfigured)
             {
-                DataSource = "localhost",
-                InitialCatalog = "OnePieceLabb2DB",
-                IntegratedSecurity = true,
-                TrustServerCertificate = true
-            };
+                var configuration = new ConfigurationBuilder()
+                    .AddUserSecrets<OnePieceContext>()
+                    .Build();
 
-            var connectionString = connectionStringBuilder.ConnectionString;
+                var server = configuration["Database:Server"];
+                var database = configuration["Database:Name"];
+                var integratedSecurity = bool.Parse(configuration["Database:IntegratedSecurity"] ?? "false");
 
-            optionsBuilder.UseSqlServer(connectionString);
+                var connectionStringBuilder = new SqlConnectionStringBuilder()
+                {
+                    DataSource = server,
+                    InitialCatalog = database,
+                    IntegratedSecurity = integratedSecurity,
+                    TrustServerCertificate = true
+                };
+
+                optionsBuilder.UseSqlServer(connectionStringBuilder.ConnectionString);
+            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

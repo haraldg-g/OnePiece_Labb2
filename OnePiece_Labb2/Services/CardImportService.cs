@@ -274,7 +274,6 @@ namespace OnePiece_Labb2.Services
         }
         public async Task ImportInitialDataAsync()
         {
-
             await ImportCardsAsync();
             await ImportCardVersionsAsync();
             await ImportCardObservationsAsync();

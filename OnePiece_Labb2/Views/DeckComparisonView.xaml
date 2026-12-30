@@ -51,11 +51,14 @@
                                 DisplayMemberPath="CollectionName"
                                 SelectedItem="{Binding SelectedCollection, Mode=TwoWay}"
                                 Width="180"
-                              Height="30"
-                              Background="#374151"
-                              Foreground="#F9FAFB"
-                              BorderBrush="#D6A84F"
-                              FontSize="13"/>
+                                Height="30"
+                                Background="#374151"
+                                Foreground="#1F2937"
+                                BorderBrush="#D6A84F"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Padding="8,4"
+                                VerticalContentAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -109,7 +112,6 @@
                                 CornerRadius="10"
                                 Padding="18"
                                 Margin="0,0,10,10"
-                                Cursor="Hand"
                                 VerticalAlignment="Top">
 
                             <StackPanel>
@@ -159,14 +161,57 @@
 
                                 </Grid>
 
-                                <Button Content="View details →"
-                                        Command="{Binding DataContext.OpenDeckComparisonDetailsDialog,
-                                                  RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                <Button Command="{Binding DataContext.OpenDeckComparisonDetailsDialog,
+                  RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"
-                                        Foreground="#D6A84F"
-                                        FontWeight="SemiBold"
                                         HorizontalAlignment="Right"
-                                        Margin="0,15,0,0"/>
+                                        Margin="0,15,0,0"
+                                        Padding="14,8"
+                                        Background="#374151"
+                                        Foreground="#D6A84F"
+                                        BorderBrush="#D6A84F"
+                                        BorderThickness="1"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Content="View details  →">
+
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="#374151"/>
+                                            <Setter Property="Foreground" Value="#D6A84F"/>
+                                            <Setter Property="BorderBrush" Value="#D6A84F"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Setter Property="Padding" Value="14,8"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="5"
+                                                                Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center"
+                                                                              VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#D6A84F"/>
+                                                    <Setter Property="Foreground" Value="#111827"/>
+                                                </Trigger>
+
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" Value="#B88D36"/>
+                                                    <Setter Property="Foreground" Value="#111827"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

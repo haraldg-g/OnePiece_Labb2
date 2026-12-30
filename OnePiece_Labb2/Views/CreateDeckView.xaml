@@ -14,49 +14,66 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Left side: Instructions -->
-        <Border Grid.Column="0"
-                Background="#111827"
-                BorderBrush="#1F2937"
-                BorderThickness="2"
-                Padding="15"
-                Margin="0,0,15,0">
+            <!-- Left side: Instructions -->
+            <Border Grid.Column="0"
+                    Background="#111827"
+                    BorderBrush="#1F2937"
+                    BorderThickness="2"
+                    Padding="15"
+                    Margin="0,0,15,0">
 
-            <StackPanel>
-                <TextBlock Text="Import Decklist"
-                           FontSize="20"
-                           FontWeight="Bold"
-                           Foreground="#F9FAFB"
-                           Padding="0,0,0,10"
-                           Margin="0,0,0,20"/>
+                <StackPanel>
 
-                <TextBlock Text="How to import:"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="#F9FAFB"
-                           Margin="0,0,0,10"/>
+                    <TextBlock Text="Import Decklist"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#F9FAFB"
+                               Padding="0,0,0,10"/>
 
-                <TextBlock Text="Paste your decklist in the field to the right."
-                           Foreground="#9CA3AF"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,15"/>
+                    <TextBlock Text="How to import:"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#F9FAFB"
+                               Margin="0,0,0,5"/>
 
-                <TextBlock Text="Example format:"
-                           Foreground="#F9FAFB"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,5"/>
+                    <TextBlock Text="Give your deck a name&#10;Paste your decklist in the field to the right."
+                               Foreground="#9CA3AF"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,15"/>
 
-                <TextBlock Text="4xOP16-124&#10;3xOP18-031&#10;2xEB04-018"
-                           Foreground="#D6A84F"
-                           Margin="0,0,0,15"/>
+                    <TextBlock Text="Required format:"
+                               Foreground="#F9FAFB"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,5"/>
 
-                <TextBlock Text="The Leader is selected separately."
-                           Foreground="#9CA3AF"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-        </Border>
+                    <TextBlock Text="1xOP09-062&#10;4xOP16-124&#10;3xOP14-031&#10;2xEB04-018"
+                               Foreground="#D6A84F"
+                               Margin="0,0,0,15"/>
 
-        <!-- Right side: Input -->
+                    <TextBlock Text="The Leader must be listed on the first line, followed by the cards in your deck."
+                               Foreground="#9CA3AF"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Deck Construction Guidelines:"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#F9FAFB"
+                               Margin="0,0,0,5"/>
+
+                    <TextBlock Foreground="#9CA3AF"
+                               TextWrapping="Wrap"
+                               LineHeight="12">
+                        <Run Text="• Each deck must have exactly one Leader."/><LineBreak/>
+                        <Run Text="• A deck contains 50 cards."/><LineBreak/>
+                        <Run Text="• Maximum 4 copies of the same card number."/><LineBreak/>
+                        <Run Text="• All cards must match at least one of the Leader's colors."/>
+                    </TextBlock>
+
+                </StackPanel>
+            </Border>
+
+            <!-- Right side: Input -->
         <Grid Grid.Column="1"
               Margin="0,0,0,0">
 
@@ -137,39 +154,56 @@
             Padding="15"
             Margin="0,0,15,0">
 
-            <StackPanel>
-                <TextBlock Text="Edit Decklist"
-                       FontSize="20"
-                       FontWeight="Bold"
-                       Foreground="#F9FAFB"
-                       Padding="0,0,0,10"
-                       Margin="0,0,0,20"/>
+                <StackPanel>
 
-                <TextBlock Text="How to import:"
-                       FontSize="14"
-                       FontWeight="SemiBold"
-                       Foreground="#F9FAFB"
-                       Margin="0,0,0,10"/>
+                    <TextBlock Text="Edit Deck"
+               FontSize="20"
+               FontWeight="Bold"
+               Foreground="#F9FAFB"
+               Padding="0,0,0,10"/>
 
-                <TextBlock Text="Paste your decklist in the field to the right."
-                       Foreground="#9CA3AF"
-                       TextWrapping="Wrap"
-                       Margin="0,0,0,15"/>
+                    <TextBlock Text="How to edit:"
+               FontSize="14"
+               FontWeight="SemiBold"
+               Foreground="#F9FAFB"
+               Margin="0,0,0,5"/>
 
-                <TextBlock Text="Example format:"
-                       Foreground="#F9FAFB"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,5"/>
+                    <TextBlock Text="Update your deck name or modify the decklist in the fields to the right."
+               Foreground="#9CA3AF"
+               TextWrapping="Wrap"
+               Margin="0,0,0,15"/>
 
-                <TextBlock Text="4xOP16-124&#10;3xOP18-031&#10;2xEB04-018"
-                       Foreground="#D6A84F"
-                       Margin="0,0,0,15"/>
+                    <TextBlock Text="Required format:"
+               Foreground="#F9FAFB"
+               FontWeight="SemiBold"
+               Margin="0,0,0,5"/>
 
-                <TextBlock Text="The Leader is selected separately."
-                       Foreground="#9CA3AF"
-                       TextWrapping="Wrap"/>
-            </StackPanel>
-        </Border>
+                    <TextBlock Text="1xOP09-062&#10;4xOP16-124&#10;3xOP14-031&#10;2xEB04-018"
+               Foreground="#D6A84F"
+               Margin="0,0,0,15"/>
+
+                    <TextBlock Text="The Leader must be listed on the first line, followed by the cards in your deck."
+               Foreground="#9CA3AF"
+               TextWrapping="Wrap"
+               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Deck Construction Guidelines:"
+               FontSize="14"
+               FontWeight="SemiBold"
+               Foreground="#F9FAFB"
+               Margin="0,0,0,5"/>
+
+                    <TextBlock Foreground="#9CA3AF"
+               TextWrapping="Wrap"
+               LineHeight="12">
+        <Run Text="• Each deck must have exactly one Leader."/><LineBreak/>
+        <Run Text="• A deck contains 50 cards."/><LineBreak/>
+        <Run Text="• Maximum 4 copies of the same card number."/><LineBreak/>
+        <Run Text="• All cards must match at least one of the Leader's colors."/>
+                    </TextBlock>
+
+                </StackPanel>
+            </Border>
 
         <!-- Right side: Input -->
         <Grid Grid.Column="1"

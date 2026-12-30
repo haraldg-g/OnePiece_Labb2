@@ -34,6 +34,10 @@ namespace OnePiece_Labb2
             try
             {
                 await databaseInitializationService.InitializeAsync();
+
+                var mainWindow = new MainWindow(cardImportService);
+                MainWindow = mainWindow;
+                mainWindow.Show();
             }
             catch (Exception ex)
             {

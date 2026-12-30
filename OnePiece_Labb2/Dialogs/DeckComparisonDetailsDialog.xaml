@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:OnePiece_Labb2.Dialogs"
         xmlns:views="clr-namespace:OnePiece_Labb2.Views"
         mc:Ignorable="d"
-        Title="DeckComparisonDetailsDialog" Height="450" Width="800"
+        Title="Deck Details" Height="600" Width="800"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#111827">

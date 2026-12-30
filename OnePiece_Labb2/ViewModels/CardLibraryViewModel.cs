@@ -3,17 +3,22 @@ using OnePiece_Labb2.Command;
 using OnePiece_Labb2.Dialogs;
 using OnePiece_Labb2.Model;
 using OnePiece_Labb2.Model.Filters;
+using OnePiece_Labb2.Services;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Windows;
 
 namespace OnePiece_Labb2.ViewModels 
 {
     internal class CardLibraryViewModel : ViewModelBase
     {
         private readonly MainWindowViewModel _mainWindowViewModel;
+        private readonly CardImportService _cardImportService;
         private string _searchText = string.Empty;
         private bool _isInitialized;
         private int _resultCount;
+        private bool _isImporting;
+        private bool _isLoading;
         private CardLibraryItemViewModel? _selectedCard;
         private ColorFilter? _selectedColorFilter;
         private ExpansionFilter? _selectedExpansionFilter;
@@ -81,6 +86,22 @@ namespace OnePiece_Labb2.ViewModels
             get => _searchText;
             set => SetProperty(ref _searchText, value);
         }
+        public bool IsImporting
+        {
+            get => _isImporting;
+            set
+            {
+                if (SetProperty(ref _isImporting, value))
+                {
+                    ImportCardsCommand.RaiseCanExecuteChanged();
+                }
+            }
+        }
+        public bool IsLoading
+        {
+            get => _isLoading;
+            set => SetProperty(ref _isLoading, value);
+        }
 
         public ObservableCollection<CardLibraryItemViewModel> Cards { get; set; } = new();
         public ObservableCollection<CardLibraryItemViewModel> FilteredCards { get; set; } = new();
@@ -94,15 +115,39 @@ namespace OnePiece_Labb2.ViewModels
 
         public RelayCommand OpenCardInfoCommand { get; }
         public RelayCommand SearchTextCommand { get; }
+        public RelayCommand ImportCardsCommand { get; }
 
-        public CardLibraryViewModel(MainWindowViewModel mainWindowViewModel)
+        public CardLibraryViewModel(MainWindowViewModel mainWindowViewModel, CardImportService cardImportService)
         {
             _mainWindowViewModel = mainWindowViewModel;
+            _cardImportService = cardImportService;
 
-            InitializeAsync();
+            _ = InitializeAsync();
             
             OpenCardInfoCommand = new RelayCommand(OpenCardInfo);
             SearchTextCommand = new RelayCommand(SearchTextMethod);
+            ImportCardsCommand = new RelayCommand(ImportCards, _ => !IsImporting);
+        }
+
+        private async void ImportCards(object? obj)
+        {
+            try
+            {
+                IsImporting = true;
+
+                await _cardImportService.ImportInitialDataAsync();
+                await InitializeAsync();
+
+                MessageBox.Show("Card database updated successfully!", "Import Complete",MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Failed to update card database.");
+            }
+            finally
+            {
+                IsImporting = false;
+            }
         }
 
         private void SearchTextMethod(object? obj)
@@ -110,10 +155,12 @@ namespace OnePiece_Labb2.ViewModels
             FilterCards();
         }
 
-        public async void InitializeAsync()
+        public async Task InitializeAsync()
         {
             try
             {
+                IsLoading = true;
+
                 await LoadLanguagesAsync();
                 await LoadColorsAsync();
                 await LoadExpansionsAsync();
@@ -131,6 +178,10 @@ namespace OnePiece_Labb2.ViewModels
             catch (Exception ex)
             {
                 HandleError(ex, "Failed to initialize card library.");
+            }
+            finally
+            {
+                IsLoading = false;
             }
         }
 

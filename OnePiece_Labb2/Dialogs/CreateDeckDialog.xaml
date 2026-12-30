@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:OnePiece_Labb2.Dialogs"
         xmlns:views="clr-namespace:OnePiece_Labb2.Views"
         mc:Ignorable="d"
-        Title="Import Decklist"
+        Title="Decklist Manager"
         Height="480"
         Width="850"
         WindowStartupLocation="CenterOwner"

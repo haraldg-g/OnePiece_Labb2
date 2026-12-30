@@ -92,10 +92,16 @@
                Margin="0,0,0,6"/>
 
                 <ComboBox ItemsSource="{Binding Collections}"
-              DisplayMemberPath="CollectionName"
-              SelectedItem="{Binding SelectedCollection, Mode=TwoWay}"
-              Height="36"
-              Margin="0,0,0,18"/>
+                          DisplayMemberPath="CollectionName"
+                          SelectedItem="{Binding SelectedCollection, Mode=TwoWay}"
+                          Height="36"
+                          Margin="0,0,0,18"
+                          Foreground="#1F2937"
+                          BorderBrush="#D6A84F"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Padding="8,4"
+                         VerticalContentAlignment="Center"/>
             </StackPanel>
 
             <!-- Quantity -->

@@ -3,14 +3,7 @@ using OnePiece_Labb2.Services;
 using OnePiece_Labb2.ViewModels;
 using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+
 
 namespace OnePiece_Labb2
 {
@@ -19,11 +12,11 @@ namespace OnePiece_Labb2
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        internal MainWindow(CardImportService cardImportService)
         {
             InitializeComponent();
 
-            var viewModel = new MainWindowViewModel();
+            var viewModel = new MainWindowViewModel(cardImportService);
             DataContext = viewModel;
         }
     }
