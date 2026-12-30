@@ -196,7 +196,7 @@ Users can create and manage multiple collections. When opening the Collection vi
 If no collection exists, the application opens the Create Collection view instead.
 
 <p align="center">
-  <img src="docs/images/create-collection" width="500">
+  <img src="docs/images/create-collection.png" width="500">
 </p>
 
 ### 3. Deck Builder
@@ -204,7 +204,7 @@ If no collection exists, the application opens the Create Collection view instea
 The Deck Builder allows users to create, import, edit, export and delete decklists.
 
 <p align="center">
-  <img src="docs/images/deck-overview" width="600">
+  <img src="docs/images/deck-overview.png" width="600">
 </p>
 
 Users can either create a new deck or select one of their previously saved decks.
@@ -212,13 +212,13 @@ Users can either create a new deck or select one of their previously saved decks
 When importing a decklist, the user provides a deck name and pastes the decklist in the required format. The leader must be listed on the first line, followed by the remaining cards.
 
 <p align="center">
-  <img src="docs/images/create-deck" width="500">
+  <img src="docs/images/create-deck.png" width="500">
 </p>
 
 Selecting an existing deck opens its overview, displaying the leader, deck statistics and the complete decklist. From this view, users can also edit, export or delete the deck.
 
 <p align="center">
-  <img src="docs/images/deck-overview" width="500">
+  <img src="docs/images/deck-overview.png" width="500">
 </p>
 
 ### 4. Deck Comparison
@@ -226,7 +226,7 @@ Selecting an existing deck opens its overview, displaying the leader, deck stati
 The Deck Comparison feature allows users to compare their saved decklists against a selected collection.
 
 <p align="center">
-  <img src="docs/images/deck-comparison" width="600">
+  <img src="docs/images/deck-comparison.png" width="600">
 </p>
 
 The overview displays the completion progress of each deck, the number of missing cards and identifies which deck requires the fewest additional cards.
