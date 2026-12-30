@@ -173,37 +173,69 @@ Each user must configure their own local database settings. The `secrets.json` f
 
 The Card Library is the starting point of the application. It displays the available One Piece TCG cards and allows users to search and filter cards by color, expansion, category and language.
 
-![Card Library](docs/images/card-library.png)
+<p align="center">
+  <img src="docs/images/card-library.png" width="700">
+</p>
 
 The card database can also be updated manually using the **Update Card Database** button.
 
 Clicking a card opens its information view, where the user can select a collection and add the card with the desired quantity.
 
-<img src="docs/images/card-information.png" width="600">
+<p align="center">
+  <img src="docs/images/card-information.png" width="500">
+</p>
 
 ### 2. Collection Management
 
 Users can create and manage multiple collections. When opening the Collection view, the selected collection and its cards are displayed together with their owned quantities.
 
+<p align="center">
+  <img src="docs/images/collection.png" width="700">
+</p>
+
 If no collection exists, the application opens the Create Collection view instead.
+
+<p align="center">
+  <img src="docs/images/create-collection" width="500">
+</p>
 
 ### 3. Deck Builder
 
 The Deck Builder allows users to create, import, edit, export and delete decklists.
 
+<p align="center">
+  <img src="docs/images/deck-overview" width="600">
+</p>
+
 Users can either create a new deck or select one of their previously saved decks.
 
 When importing a decklist, the user provides a deck name and pastes the decklist in the required format. The leader must be listed on the first line, followed by the remaining cards.
 
+<p align="center">
+  <img src="docs/images/create-deck" width="500">
+</p>
+
 Selecting an existing deck opens its overview, displaying the leader, deck statistics and the complete decklist. From this view, users can also edit, export or delete the deck.
+
+<p align="center">
+  <img src="docs/images/deck-overview" width="500">
+</p>
 
 ### 4. Deck Comparison
 
 The Deck Comparison feature allows users to compare their saved decklists against a selected collection.
 
+<p align="center">
+  <img src="docs/images/deck-comparison" width="600">
+</p>
+
 The overview displays the completion progress of each deck, the number of missing cards and identifies which deck requires the fewest additional cards.
 
 Selecting **View details** opens a more detailed breakdown of the missing cards, including their required quantities and how many copies are already owned.
+
+<p align="center">
+  <img src="docs/images/deck-missing" width="500">
+</p>
 
 ## Known Limitations
 
