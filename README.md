@@ -133,6 +133,13 @@ On startup, it:
 
 No manual database creation or initial card import is required, provided the database connection is configured correctly and the Windows user has sufficient permissions.
 
+### First Startup
+
+The first application startup may take longer than usual because the database is initialized and the initial card data, card versions and observations are imported from Koala Kollect.
+
+Once the initial import is complete, subsequent startups should be significantly faster.
+
+
 ### Database Configuration
 
 The application uses SQL Server and .NET User Secrets to manage local database configuration.
