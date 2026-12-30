@@ -218,7 +218,7 @@ When importing a decklist, the user provides a deck name and pastes the decklist
 Selecting an existing deck opens its overview, displaying the leader, deck statistics and the complete decklist. From this view, users can also edit, export or delete the deck.
 
 <p align="center">
-  <img src="docs/images/deck-overview.png" width="500">
+  <img src="docs/images/decklist-overview.png" width="500">
 </p>
 
 ### 4. Example Decklists
@@ -262,4 +262,4 @@ Filtering and searching can take some time because of the amount of card data be
 
 The available card database depends on updates made by Koala Kollect. If new expansions or cards have not yet been added to the external source, they will not be available in the application until the source is updated and the user imports the latest data.
 
-At the time of writing, the source is missing the two latest expansions, EB05 and OP18. This also affects decklist imports containing cards from these expansions, as those cards cannot currently be matched against the local database.
+At the time of writing, the external data source does not yet include EB05 and OP18. Decklists containing unsupported cards may not be imported correctly, as the application cannot match cards that are not present in the local database.
